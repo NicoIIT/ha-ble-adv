@@ -12,6 +12,7 @@ from . import _TestEncoderBase, _TestEncoderFull, _TestEncoderFullAll
         ("zhijia_v1", 0xFF, "F9.08.49.13.E1.2B.48.C3.33.4A.85.E5.C5.56.60.96.C4.A0.2C.89.BB.11.76.92.99.AA"),
         ("zhijia_v2", 0xFF, "22.9D.AB.CB.5F.CF.2F.FC.F3.5F.52.EC.4D.85.00.6E.87.99.F2.4A.5F.85.F6.9C.A9.19"),
         ("zhijia_vr1", 0xFF, "F0.FF.CF.5E.EC.CF.CC.CF.30.EF.CE.6A.CC.CD.67.C9.EC.28.C9"),
+        ("zhijia_vr1b", 0x16, "FF.F0.F7.9F.42.F7.60.F7.08.EE.F7.52.F6.F7.D2.70.EE.DA.F7"),
         ("zhiguang_v0", 0xFF, "F9.08.49.B2.CE.2C.91.3F.6D.94.0A.F2.FB.39.25.67"),
         ("zhiguang_v1", 0xFF, "F9.08.49.E6.29.AF.D4.17.38.AC.51.33.11.82.8D.42.10.76.F8.C4.78.FC.C8.46.23.8E"),
         ("zhiguang_v2", 0xFF, "22.9D.8D.36.4B.E9.0F.DA.D5.40.79.CA.69.A3.BF.5B.95.D5.D4.4A.5F.85.F6.9C.A9.19"),
@@ -372,6 +373,66 @@ class TestEncoderZhijia(_TestEncoderBase):
             "id: 0x00E15324, index: 4, tx: 5, seed: 0x0000",
             "light_1: ['effect'] / {'sub_type': 'rgb', 'effect': 'rgbk'}",
         ),
+        # Remote V1b - PAIR
+        (
+            "zhijia_vr1b",
+            "02011A1416FFF0F79742F76FF708EEF755F6F7D27FEEDDF7",
+            "cmd: 0xA2, param: 0x00, args: [0,0,0]",
+            "id: 0x008890B5, index: 255, tx: 152, seed: 0x0000",
+            "device_0: ['cmd'] / {'cmd': 'pair'}",
+        ),
+        # Remote V1b - MAIN LIGHT ON
+        (
+            "zhijia_vr1b",
+            "02011A1416FFF0F79F42F760F708EEF752F6F7D270EEDAF7",
+            "cmd: 0xA5, param: 0x00, args: [0,0,0]",
+            "id: 0x008890B5, index: 255, tx: 151, seed: 0x0000",
+            "light_0: ['on'] / {'on': True}",
+        ),
+        (
+            "zhijia_vr1b",
+            "02011A1416FFF0D53DCFD5B0D52ACCD570D4D5C5A0CCBFD5",
+            "cmd: 0xA5, param: 0x00, args: [0,0,0]",
+            "id: 0x00CF0A1A, index: 255, tx: 101, seed: 0x0000",
+            "light_0: ['on'] / {'on': True}",
+        ),
+        # Remote V1b - MAIN LIGHT OFF
+        (
+            "zhijia_vr1b",
+            "02011A1416FFF0F79D42F761F708EEF751F6F7D271EED9F7",
+            "cmd: 0xA6, param: 0x00, args: [0,0,0]",
+            "id: 0x008890B5, index: 255, tx: 150, seed: 0x0000",
+            "light_0: ['on'] / {'on': False}",
+        ),
+        (
+            "zhijia_vr1b",
+            "02011A1416FFF0D539CFD5B7D52ACCD573D4D5C5A7CCBCD5",
+            "cmd: 0xA6, param: 0x00, args: [0,0,0]",
+            "id: 0x00CF0A1A, index: 255, tx: 98, seed: 0x0000",
+            "light_0: ['on'] / {'on': False}",
+        ),
+        # Remote V1b - COLD / WARM / NATURAL
+        (
+            "zhijia_vr1b",
+            "02011A1416FFF00D6A42F762F708EEF75FF6F7D272EED7F7",
+            "cmd: 0xA8, param: 0x00, args: [250,0,0]",
+            "id: 0x008890B5, index: 255, tx: 149, seed: 0x0000",
+            "light_0: ['cold', 'warm'] / {'sub_type': 'cww', 'cold': 1.0, 'warm': 0.0}",
+        ),
+        (
+            "zhijia_vr1b",
+            "02011A1416FFF0F76F420D67F708EEF75FF6F7D277EED7F7",
+            "cmd: 0xA8, param: 0x00, args: [0,250,0]",
+            "id: 0x008890B5, index: 255, tx: 144, seed: 0x0000",
+            "light_0: ['cold', 'warm'] / {'sub_type': 'cww', 'cold': 0.0, 'warm': 1.0}",
+        ),
+        (
+            "zhijia_vr1b",
+            "02011A1416FFF00D94420D66F708EEF75FF6F7D276EED7F7",
+            "cmd: 0xA8, param: 0x00, args: [250,250,0]",
+            "id: 0x008890B5, index: 255, tx: 145, seed: 0x0000",
+            "light_0: ['cold', 'warm'] / {'sub_type': 'cww', 'cold': 1.0, 'warm': 1.0}",
+        ),
     ],
 )
 class TestEncoderZhijiaFull(_TestEncoderFull):
@@ -468,6 +529,54 @@ class TestEncoderZhijiaFull(_TestEncoderFull):
             "cmd: 0xA2, param: 0x00, args: [255,0,0]",
             "id: 0x00005324, index: 3, tx: 101, seed: 0x0000",
             "light_0: [] / {'sub_type': 'cww', 'cold': 1, 'warm': 0}",
+        ),
+        # Remote V1b - Second Light ON (No Direct)
+        (
+            "zhijia_vr1b",
+            "02011A1416FFF0F78B42F77EF708EEF758F6F7D26EEED0F7",
+            "cmd: 0xAF, param: 0x00, args: [0,0,0]",
+            "id: 0x008890B5, index: 255, tx: 137, seed: 0x0000",
+            "light_1: ['on'] / {'on': True}",
+        ),
+        # Remote V1b - Night Mode (No Direct)
+        (
+            "zhijia_vr1b",
+            "02011A1416FFF0F78042F77DF708EEF750F6F7D26DEED8F7",
+            "cmd: 0xA7, param: 0x00, args: [0,0,0]",
+            "id: 0x008890B5, index: 255, tx: 138, seed: 0x0000",
+            "light_0: ['on', 'cold', 'warm'] / {'sub_type': 'cww', 'on': True, 'cold': 0.1, 'warm': 0.1}",
+        ),
+        # Remote V1b - BR+ (No Direct)
+        (
+            "zhijia_vr1b",
+            "02011A1416FFF0F78442F777F708EEF75EF6F7D267EED6F7",
+            "cmd: 0xA9, param: 0x00, args: [0,0,0]",
+            "id: 0x008890B5, index: 255, tx: 128, seed: 0x0000",
+            "light_0: ['cmd'] / {'sub_type': 'cww', 'cmd': 'B+', 'step': 0.1}",
+        ),
+        # Remote V1b - BR- (No Direct)
+        (
+            "zhijia_vr1b",
+            "02011A1416FFF0F78342F773F708EEF75DF6F7D263EED5F7",
+            "cmd: 0xAA, param: 0x00, args: [0,0,0]",
+            "id: 0x008890B5, index: 255, tx: 132, seed: 0x0000",
+            "light_0: ['cmd'] / {'sub_type': 'cww', 'cmd': 'B-', 'step': 0.1}",
+        ),
+        # Remote V1b - K+ (No Direct)
+        (
+            "zhijia_vr1b",
+            "02011A1416FFF0F78B42F77AF708EEF75CF6F7D26AEED4F7",
+            "cmd: 0xAB, param: 0x00, args: [0,0,0]",
+            "id: 0x008890B5, index: 255, tx: 141, seed: 0x0000",
+            "light_0: ['cmd'] / {'sub_type': 'cww', 'cmd': 'K+', 'step': 0.1}",
+        ),
+        # Remote V1b - K- (No Direct)
+        (
+            "zhijia_vr1b",
+            "02011A1416FFF0F78D42F77BF708EEF75BF6F7D26BEED3F7",
+            "cmd: 0xAC, param: 0x00, args: [0,0,0]",
+            "id: 0x008890B5, index: 255, tx: 140, seed: 0x0000",
+            "light_0: ['cmd'] / {'sub_type': 'cww', 'cmd': 'K-', 'step': 0.1}",
         ),
     ],
 )
