@@ -7,6 +7,8 @@ from .const import (
     ATTR_CMD_BR_UP,
     ATTR_CMD_CT_DOWN,
     ATTR_CMD_CT_UP,
+    ATTR_CMD_SPEED_DOWN,
+    ATTR_CMD_SPEED_UP,
     ATTR_CMD_TIMER,
     ATTR_CMD_TOGGLE,
     ATTR_COLD,
@@ -187,6 +189,23 @@ TRANS_R00134_V0 = TranslatorSet.with_reverse_override(
     ]
 )  # fmt: skip
 
+# R00128 physical remote (e.g. Mantra Himalaya, Alisio - upstream issue #298): 0x12 / 0x13 increase / decrease the fan
+# speed by one of the 31 device speed levels (instead of 'Summer'), powering the fan on. There is no forward button: the
+# device always powers on in forward direction, except with the direction button (0x14, 'Winter').
+# The sleep button (0x0E) sets the slowest of the 31 speed levels (speed - has no effect from it), so it is decoded as such.
+# The timer buttons send the app timer commands (0x09 - 0x0C), their cancel buttons 0x0D (decoded as 'Breeze' otherwise).
+# Those translators are only available by selecting the "R00128 remote" translator set in the technical options of the device.
+TRANS_R00128_V0 = TranslatorSet.with_reverse_override(
+    TRANS_V0,
+    [
+        *TRANS_REMOTE_COMMON_V0,
+        Trans(FanNSpeedCmd(0, 31).act(ATTR_ON, True).act(ATTR_SPEED, 1), EncCmd(0x01).eq("param", 0x0E)).no_direct(),  # Sleep: powers the fan on
+        Trans(FanCmd().act(ATTR_ON, True).act(ATTR_CMD, ATTR_CMD_SPEED_UP).eq(ATTR_STEP, 1.0 / 31.0), EncCmd(0x01).eq("param", 0x12)).no_direct(),
+        Trans(FanCmd().act(ATTR_ON, True).act(ATTR_CMD, ATTR_CMD_SPEED_DOWN).eq(ATTR_STEP, 1.0 / 31.0), EncCmd(0x01).eq("param", 0x13)).no_direct(),
+        Trans(DeviceCmd().act(ATTR_CMD, ATTR_CMD_TIMER).eq(ATTR_TIME, 0), EncCmd(0x01).eq("param", 0x0D)).no_direct(),  # cancel timer
+    ]
+)  # fmt: skip
+
 
 TRANS_V1 = [
     Trans(LightCmd().act(ATTR_ON, True), EncCmd(0x01).eq("param", 0x01)),
@@ -210,10 +229,11 @@ TRANS_V1 = [
 ]
 
 R00134 = "R00134 remote"
+R00128 = "R00128 remote"
 
 CODECS = [
-    MantraEncoder().id("mantra_v0").header([0x4E, 0x6F]).prefix([0x72, 0x0E]).ble(0x1A, 0xFF).add_translators(TRANS_V0).add_translator_set(R00134, TRANS_R00134_V0),
-    MantraEncoder().id("mantra_v0", "ios").header([0x4E, 0x6F]).prefix([0x72, 0x0E]).footer([0x04, 0x03, 0x02, 0x01]).ble(0x1A, 0x05).add_translators(TRANS_V0).add_translator_set(R00134, TRANS_R00134_V0),
+    MantraEncoder().id("mantra_v0").header([0x4E, 0x6F]).prefix([0x72, 0x0E]).ble(0x1A, 0xFF).add_translators(TRANS_V0).add_translator_set(R00134, TRANS_R00134_V0).add_translator_set(R00128, TRANS_R00128_V0),
+    MantraEncoder().id("mantra_v0", "ios").header([0x4E, 0x6F]).prefix([0x72, 0x0E]).footer([0x04, 0x03, 0x02, 0x01]).ble(0x1A, 0x05).add_translators(TRANS_V0).add_translator_set(R00134, TRANS_R00134_V0).add_translator_set(R00128, TRANS_R00128_V0),
     MantraEncoder().id("mantra_v1").header([0x4E, 0x6F]).prefix([0x72, 0x0F]).ble(0x1A, 0xFF).add_translators(TRANS_V1),
     MantraEncoder().id("mantra_v1", "ios").header([0x4E, 0x6F]).prefix([0x72, 0x0F]).footer([0x04, 0x03, 0x02, 0x01]).ble(0x1A, 0x05).add_translators(TRANS_V1),
 ]  # fmt: skip

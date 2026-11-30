@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from math import ceil
+from math import ceil, floor
 from typing import Any
 
 from homeassistant.components.fan import (
@@ -22,12 +22,16 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util.percentage import percentage_to_ranged_value, ranged_value_to_percentage
 
 from .codecs.const import (
+    ATTR_CMD,
+    ATTR_CMD_SPEED_DOWN,
+    ATTR_CMD_SPEED_UP,
     ATTR_DIR,
     ATTR_ON,
     ATTR_OSC,
     ATTR_PRESET,
     ATTR_SPEED,
     ATTR_SPEED_COUNT,
+    ATTR_STEP,
     FAN_TYPE,
 )
 from .const import (
@@ -149,6 +153,21 @@ class BleAdvFan(BleAdvEntity, FanEntity):
             self._attr_percentage = ranged_value_to_percentage((1, speed_count), ent_attr.attrs[ATTR_SPEED])
         if ATTR_PRESET in ent_attr.chg_attrs:
             self._attr_preset_mode = ent_attr.attrs[ATTR_PRESET]
+        if ATTR_CMD in ent_attr.chg_attrs and (cmd := ent_attr.attrs.get(ATTR_CMD)) in (ATTR_CMD_SPEED_UP, ATTR_CMD_SPEED_DOWN):
+            self._apply_speed_step(ent_attr.get_attr_as_float(ATTR_STEP), cmd == ATTR_CMD_SPEED_UP)
+
+    def _apply_speed_step(self, step: float, up: bool) -> None:
+        """Increase / Decrease the percentage by one step (fraction of the full range), never below the first step.
+
+        The percentage is rounded on the grid of steps so that rounding errors do not accumulate.
+        """
+        if step <= 0.0:
+            return
+        nb_steps = floor(1.0 / step + 0.5)
+        cur_step = floor((self._attr_percentage or 0) * nb_steps / 100.0 + 0.5)
+        new_step = min(max(cur_step + (1 if up else -1), 1), nb_steps)
+        self._attr_preset_mode = None
+        self._attr_percentage = floor(new_step * 100.0 / nb_steps + 0.5)
 
     async def async_turn_on(self, percentage: int | None = None, preset_mode: str | None = None, **kwargs) -> None:  # noqa: ANN003
         """Turn Entity on / set percentage / preset mode. Percentage is taking precedence over preset_mode."""
