@@ -2,7 +2,7 @@
 """Zhi Mei pro Unit Tests."""
 
 import pytest
-from ble_adv.codecs.models import BleAdvCodec, BleAdvEncCmd, BleAdvEntAttr
+from ble_adv.codecs.models import BleAdvAdvertisement, BleAdvCodec, BleAdvEncCmd, BleAdvEntAttr
 
 from . import CODECS, _TestEncoderBase, _TestEncoderFull, _TestEncoderFullAll
 
@@ -23,6 +23,29 @@ from . import CODECS, _TestEncoderBase, _TestEncoderFull, _TestEncoderFullAll
 )
 class TestEncoderZhimei(_TestEncoderBase):
     """Zhi Mei Encoder tests."""
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "1EFF00000048464B4A07783C2C00CCF6446893B5D60CA6F625101112131415",
+        "1EFF00000048464B4A5111D53A8E82ACC3B2E0B55CBBB1F7B2101112131415",
+    ],
+)
+def test_zhimei_fan_v1b_generated_advertisement_matches_remote(raw: str) -> None:
+    """Generated commands use the captured manufacturer-data format and fit legacy advertising."""
+    codec = CODECS["zhimei_fan_v1b"]
+    expected = bytes.fromhex(raw)
+    enc_cmd, conf = codec.decode_adv(BleAdvAdvertisement.FromRaw(expected))
+
+    assert enc_cmd is not None
+    assert conf is not None
+    encoded = codec.encode_advs(enc_cmd, conf)
+
+    assert len(encoded) == 1
+    generated_raw = encoded[0].to_raw()
+    assert generated_raw == expected
+    assert len(generated_raw) <= 31
 
 
 @pytest.mark.parametrize(
