@@ -412,6 +412,22 @@ class TranslatorSet(list[Trans]):
         self.extend(translators)
         return self
 
+    @classmethod
+    def with_reverse_override(cls, base_translators: list[Trans], rev_translators: list[Trans]) -> Self:
+        """Build a translator set from base translators, the reverse translation being overridden by rev_translators.
+
+        The rev_translators take over the reverse (encoder -> entity) translation of the encoder commands they match,
+        the direct (entity -> encoder) translation of the base translators is kept strictly unchanged (same order).
+        """
+        taken_over = [tr.enc.create() for tr in rev_translators]
+        tr_set = cls()
+        for tr in base_translators:
+            if not any(tr.enc.matches(enc) for enc in taken_over):
+                tr_set.append(tr)
+            elif tr.direct:
+                tr_set.append(copy.copy(tr).no_reverse())
+        return tr_set.add_translators([copy.copy(tr).no_direct() for tr in rev_translators])
+
     def add_rev_only_trans(self, translators: list[Trans]) -> Self:
         """Add Reverse Only Translators."""
         self.extend([copy.copy(trans).no_direct() for trans in translators if trans.reverse])
