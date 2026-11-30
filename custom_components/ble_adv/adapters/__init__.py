@@ -420,6 +420,15 @@ class BluetoothHCIAdapter(BleAdvAdapter):
         await self._send_hci_cmd(self.OCF_LE_SET_ADVERTISING_PARAMETERS, params)
 
     async def _set_advertising_data(self, data: bytes) -> None:
+        if len(data) > 31:
+            # Flags are optional and must be dropped when a full-size manufacturer-data
+            # structure leaves no room for them in a legacy advertisement.
+            if data.startswith(b"\x02\x01") and len(data) - 3 <= 31:
+                self._add_diag(f"Removing optional BLE flags to fit legacy advertising data ({len(data)} bytes).")
+                data = data[3:]
+            else:
+                msg = f"Advertising data exceeds the legacy 31-byte limit ({len(data)} bytes)."
+                raise AdapterError(msg)
         # The full packet size must be 32 bytes (len on one byte, data on 31 bytes even if shorter), so if needed we pad with 0x00
         await self._send_hci_cmd(self.OCF_LE_SET_ADVERTISING_DATA, bytearray([len(data), *data.ljust(31, b"\x00")]))
 

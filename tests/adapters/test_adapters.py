@@ -116,6 +116,36 @@ async def test_adapter(mock_socket: _AsyncSocketMock) -> None:
         await hci_adapter._advertise(BleAdvAdapterAdvItem(20, 3, b"", 2))
 
 
+async def test_legacy_advertising_drops_optional_flags_for_full_manufacturer_data(mock_socket: _AsyncSocketMock) -> None:
+    """A full-size manufacturer advertisement fits legacy HCI when optional flags are omitted."""
+    adapter = BluetoothHCIAdapter("hci0", 0, "mac", mock.AsyncMock(), mock.AsyncMock(), mock.AsyncMock())
+    adapter._async_socket = mock_socket
+    await adapter.async_init()
+    mock_socket.get_calls()
+
+    manufacturer_data = bytes.fromhex("1EFF00000048464B4A07783C2C00CCF6446893B5D60CA6F625101112131415")
+    with_flags = b"\x02\x01\x1a" + manufacturer_data
+
+    await adapter._set_advertising_data(with_flags)
+
+    assert mock_socket.get_calls() == [("op_call", 0x08, bytes([31]) + manufacturer_data)]
+    await adapter.async_final()
+
+
+async def test_legacy_advertising_rejects_unfit_data(mock_socket: _AsyncSocketMock) -> None:
+    """Do not send malformed legacy HCI data when removing flags cannot make it fit."""
+    adapter = BluetoothHCIAdapter("hci0", 0, "mac", mock.AsyncMock(), mock.AsyncMock(), mock.AsyncMock())
+    adapter._async_socket = mock_socket
+    await adapter.async_init()
+    mock_socket.get_calls()
+
+    with pytest.raises(AdapterError, match="31-byte limit"):
+        await adapter._set_advertising_data(b"\xff" * 32)
+
+    assert mock_socket.get_calls() == []
+    await adapter.async_final()
+
+
 async def test_adapter_race(mock_socket: _AsyncSocketMock) -> None:
     """Test race condition when final is called while advertising."""
     # setup an asyncio event loop with custom exception handler to catch errors in background tasks
