@@ -6,6 +6,10 @@ from .const import (
     ATTR_BLUE,
     ATTR_BR,
     ATTR_CMD,
+    ATTR_CMD_BR_DOWN,
+    ATTR_CMD_BR_UP,
+    ATTR_CMD_CT_DOWN,
+    ATTR_CMD_CT_UP,
     ATTR_CMD_PAIR,
     ATTR_CMD_TIMER,
     ATTR_CMD_UNPAIR,
@@ -19,6 +23,7 @@ from .const import (
     ATTR_ON,
     ATTR_RED,
     ATTR_SPEED,
+    ATTR_STEP,
     ATTR_TIME,
     ATTR_WARM,
 )
@@ -281,6 +286,45 @@ class ZhijiaEncoderRemote(ZhijiaEncoderV1):
         return bytearray(bytes(x ^ pivot ^ 0x06 for x in oarray))
 
 
+class ZhijiaEncoderV1cRemote(ZhijiaEncoderRemote):
+    """Zhi Jia V1c Remote encoder: AD 0xFF / header F0 FF, payload XORed with payload[5]."""
+
+    _len = 17
+
+    def decrypt(self, buffer: bytearray) -> bytearray | None:
+        """Decrypt / unwhiten an incoming raw buffer into a readable buffer."""
+        return buffer
+
+    def encrypt(self, buffer: bytearray) -> bytearray:
+        """Encrypt / whiten a readable buffer."""
+        return buffer
+
+    def convert_to_enc(self, decoded: bytearray) -> tuple[BleAdvEncCmd | None, BleAdvConfig | None]:
+        """Convert a readable buffer into an encoder command and a config."""
+        decoded = bytearray([x ^ decoded[5] for x in decoded])
+        enc_cmd, conf = self.common_convert_to_enc(decoded)
+        if (
+            enc_cmd is None
+            or conf is None
+            or not self.is_eq(0x01, decoded[8], "8 as 0x01")
+            or not self.is_eq(0x02, decoded[11], "11 as 0x02")
+            or not self.is_eq(0x1A, decoded[14], "14 as 0x1A")
+            or not self.is_eq(0x06, decoded[16], "16 as 0x06")
+        ):
+            return None, None
+        return enc_cmd, conf
+
+    def convert_from_enc(self, enc_cmd: BleAdvEncCmd, conf: BleAdvConfig) -> bytearray:
+        """Convert an encoder command and a config into a readable buffer."""
+        oarray = self.common_convert_from_enc(enc_cmd, conf)
+        oarray[1] ^= 0x04
+        oarray[8] = 0x01
+        oarray[11] = 0x02
+        oarray[14] = 0x1A
+        oarray[16] = 0x06
+        return bytearray(bytes(x ^ 0xCF for x in oarray))
+
+
 TRANS_V0 = [
     Trans(DeviceCmd().act(ATTR_CMD, ATTR_CMD_PAIR), EncCmd(0xB4)),
     Trans(DeviceCmd().act(ATTR_CMD, ATTR_CMD_UNPAIR), EncCmd(0xB0)),
@@ -384,6 +428,18 @@ TRANS_VR1 = [
     # //  Missing: AF / A7 / A9 / AC / AB / AA
 ]
 
+# V1c remote has all 13 buttons. Keep it separate from TRANS_VR1 so this codec can be
+# merged independently from the V1b remote proposal in PR #385.
+TRANS_VR1C = [
+    *TRANS_VR1,
+    Trans(LightCmd(1).act(ATTR_ON, True), EncCmd(0xAF)).no_direct(),
+    Trans(CTLightCmd().act(ATTR_ON, True).act(ATTR_COLD, 0.1).act(ATTR_WARM, 0.1), EncCmd(0xA7)).no_direct(),  # night mode
+    Trans(CTLightCmd().act(ATTR_CMD, ATTR_CMD_BR_UP).eq(ATTR_STEP, 0.1), EncCmd(0xA9)).no_direct(),
+    Trans(CTLightCmd().act(ATTR_CMD, ATTR_CMD_BR_DOWN).eq(ATTR_STEP, 0.1), EncCmd(0xAA)).no_direct(),
+    Trans(CTLightCmd().act(ATTR_CMD, ATTR_CMD_CT_DOWN).eq(ATTR_STEP, 0.1), EncCmd(0xAB)).no_direct(),
+    Trans(CTLightCmd().act(ATTR_CMD, ATTR_CMD_CT_UP).eq(ATTR_STEP, 0.1), EncCmd(0xAC)).no_direct(),
+]
+
 CODECS = [
     # Zhi Jia standard Android App
     ZhijiaEncoderV0().id("zhijia_v0").header([0xF9, 0x08, 0x49]).prefix([0x08, 0x80, 0x98]).ble(0x1A, 0xFF).add_translators(TRANS_V0),
@@ -395,4 +451,5 @@ CODECS = [
     ZhijiaEncoderV2([0x20, 0x03, 0x05]).id("zhiguang_v2").header([0x22, 0x9D]).ble(0x1A, 0xFF).add_translators(TRANS_V2),
     # Zhi Jia Remote
     ZhijiaEncoderRemote([0x20, 0x03, 0x05]).fid("zhijia_vr1", "zhijia_v1").header([0xF0, 0xFF]).ble(0x1A, 0xFF).add_translators(TRANS_VR1),
+    ZhijiaEncoderV1cRemote([0x19, 0x01, 0x10]).fid("zhijia_vr1c", "zhijia_v0").header([0xF0, 0xFF]).ble(0x1A, 0xFF).add_translators(TRANS_VR1C),
 ]  # fmt: skip
