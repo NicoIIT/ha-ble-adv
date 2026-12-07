@@ -254,7 +254,7 @@
       },
       "config_remote": {
         "title": "Configurar Controlador Vinculado",
-        "description": "Controlador Vinculado:\n\n    Codec: {codec}\n    Id: {id}\n    Index: {index}",
+        "description": "Controlador Vinculado:\n\n    Nome: {name}\n\n    Codec: {codec}\n    Id: {id}\n    Index: {index}",
         "menu_options": {
           "config_remote_delete": "Excluir o controlador vinculado",
           "config_remote_update": "Modificar as Opções do controlador vinculado",

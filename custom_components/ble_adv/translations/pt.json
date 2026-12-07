@@ -254,7 +254,7 @@
       },
       "config_remote": {
         "title": "Configurar Comando Associado",
-        "description": "Comando Associado:\n\n    Codec: {codec}\n    Id: {id}\n    Index: {index}",
+        "description": "Comando Associado:\n\n    Nome: {name}\n\n    Codec: {codec}\n    Id: {id}\n    Index: {index}",
         "menu_options": {
           "config_remote_delete": "Eliminar o comando associado",
           "config_remote_update": "Modificar as Opções do comando associado",
