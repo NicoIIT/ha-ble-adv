@@ -21,11 +21,9 @@ from .const import DOMAIN, TRIGGER_TYPE_EVENT_ENC_CMD
 from .device import BleAdvDevice
 from .helpers import BYTE_SELECTOR, ENC_CMD_PARAMS, get_device_from_id
 
-DEVICE_ACTION_BASE_SCHEMA = vol.Schema(
+DEVICE_ACTION_BASE_SCHEMA = cv.DEVICE_ACTION_BASE_SCHEMA.extend(
     {
         vol.Required(CONF_PLATFORM): CONF_DEVICE,
-        vol.Required(CONF_DOMAIN): cv.string,
-        vol.Required(CONF_DEVICE_ID): cv.string,
     }
 )
 
