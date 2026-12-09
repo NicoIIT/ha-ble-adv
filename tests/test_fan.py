@@ -3,9 +3,28 @@
 # ruff: noqa: S101
 from unittest import mock
 
-from ble_adv.codecs.const import ATTR_DIR, ATTR_ON, ATTR_OSC, ATTR_PRESET, ATTR_SPEED, ATTR_SPEED_COUNT, FAN_TYPE
+from ble_adv.codecs.const import (
+    ATTR_CMD,
+    ATTR_CMD_SPEED_DOWN,
+    ATTR_CMD_SPEED_UP,
+    ATTR_DIR,
+    ATTR_ON,
+    ATTR_OSC,
+    ATTR_PRESET,
+    ATTR_SPEED,
+    ATTR_SPEED_COUNT,
+    ATTR_STEP,
+    FAN_TYPE,
+)
 from ble_adv.codecs.models import BleAdvEntAttr
-from ble_adv.const import CONF_FANS, CONF_PRESETS, CONF_REFRESH_DIR_ON_START, CONF_REFRESH_OSC_ON_START, CONF_USE_DIR, CONF_USE_OSC
+from ble_adv.const import (
+    CONF_FANS,
+    CONF_PRESETS,
+    CONF_REFRESH_DIR_ON_START,
+    CONF_REFRESH_OSC_ON_START,
+    CONF_USE_DIR,
+    CONF_USE_OSC,
+)
 from ble_adv.fan import BleAdvFan, async_setup_entry, create_entity
 from homeassistant.components.fan import DIRECTION_FORWARD, DIRECTION_REVERSE, FanEntityFeature
 from homeassistant.const import CONF_TYPE
@@ -189,3 +208,42 @@ async def test_fan_preset(device: _Device) -> None:
     assert fan.preset_mode == "PRES1"
     fan.apply_attrs(BleAdvEntAttr([ATTR_PRESET], {ATTR_ON: True, ATTR_PRESET: None}, FAN_TYPE, 0))
     assert fan.percentage == 100
+
+
+async def test_fan_speed_step(device: _Device) -> None:
+    """Test relative speed steps (remote speed +/- buttons)."""
+    fan: BleAdvFan = create_entity({CONF_TYPE: "6speed", CONF_USE_DIR: True, CONF_PRESETS: ["PRES1"]}, device, 0)
+    await fan.async_added_to_hass()
+    step = 1.0 / 31.0
+
+    def _step(cmd: str, stp: float = step) -> None:
+        fan.apply_attrs(BleAdvEntAttr([ATTR_CMD], {ATTR_CMD: cmd, ATTR_STEP: stp}, FAN_TYPE, 0))
+
+    fan.apply_attrs(BleAdvEntAttr([ATTR_ON, ATTR_DIR], {ATTR_ON: True, ATTR_DIR: False}, FAN_TYPE, 0))
+    assert fan.percentage == 100
+    _step(ATTR_CMD_SPEED_UP)
+    assert fan.percentage == 100  # max not exceeded
+    _step(ATTR_CMD_SPEED_DOWN)
+    assert fan.percentage == 97  # 30 / 31
+    for _ in range(40):
+        _step(ATTR_CMD_SPEED_DOWN)
+    assert fan.percentage == 3  # 1 / 31: never below the first step, never OFF
+    assert fan.is_on
+    for _ in range(30):
+        _step(ATTR_CMD_SPEED_UP)
+    assert fan.percentage == 100  # no accumulated rounding error over the 31 steps
+    assert fan.current_direction == DIRECTION_REVERSE  # direction unchanged
+    # speed set on the 6 speeds scale: steps from the nearest of the 31 steps
+    await fan.async_set_percentage(50)
+    _step(ATTR_CMD_SPEED_UP)
+    assert fan.percentage == 55  # 17 / 31
+    assert fan.get_attrs()[ATTR_SPEED] == 4
+    # step from a preset: preset left
+    fan.apply_attrs(BleAdvEntAttr([ATTR_PRESET], {ATTR_ON: True, ATTR_PRESET: "PRES1"}, FAN_TYPE, 0))
+    assert fan.percentage == 0
+    _step(ATTR_CMD_SPEED_DOWN)
+    assert fan.preset_mode is None
+    assert fan.percentage == 52  # 16 / 31
+    # invalid step ignored
+    _step(ATTR_CMD_SPEED_UP, 0.0)
+    assert fan.percentage == 52

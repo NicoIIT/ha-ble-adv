@@ -50,6 +50,7 @@ from ble_adv.codecs.models import (
     LightCmd,
     RGBLightCmd,
     Trans,
+    TranslatorSet,
     as_hex,
 )
 
@@ -221,6 +222,26 @@ def test_trans_sv() -> None:
     assert tr_all.enc_to_ent(enc_cmd(100, 0, 0)) == ent_attr(50)
     assert tr_all.ent_to_enc(ent_attr(72 + 256 * (12 + 256 * 52))) == enc_cmd(2 * 72, 2 * 12, 2 * 52)
     assert tr_all.enc_to_ent(enc_cmd(2 * 72, 2 * 12, 2 * 52)) == ent_attr(72 + 256 * (12 + 256 * 52))
+
+
+def test_translator_set_with_reverse_override() -> None:
+    """Test TranslatorSet with reverse override."""
+    tr_on = Trans(LightCmd().act(ATTR_ON, True), EncCmd(0x10))
+    tr_off = Trans(LightCmd().act(ATTR_ON, False), EncCmd(0x11))
+    tr_rev_only = Trans(FanCmd().act(ATTR_ON, True), EncCmd(0x12)).no_direct()
+    tr_new_rev = Trans(FanCmd().act(ATTR_ON, True), EncCmd(0x10))
+    tr_new_cmd = Trans(FanCmd().act(ATTR_ON, False), EncCmd(0x13))
+    tr_set = TranslatorSet.with_reverse_override([tr_on, tr_off, tr_rev_only], [tr_new_rev, tr_new_cmd, Trans(FanCmd(), EncCmd(0x12))])
+    # direct translation unchanged, in the same order
+    assert [repr(tr) for tr in tr_set if tr.direct] == [repr(tr_on), repr(tr_off)]
+    # reverse translation of the matching encoder commands overridden, the others unchanged
+    assert [tr.ent for tr in tr_set if tr.matches_enc(BleAdvEncCmd(0x10))] == [tr_new_rev.ent]
+    assert [tr.ent for tr in tr_set if tr.matches_enc(BleAdvEncCmd(0x11))] == [tr_off.ent]
+    assert [tr.ent for tr in tr_set if tr.matches_enc(BleAdvEncCmd(0x13))] == [tr_new_cmd.ent]
+    assert len([tr for tr in tr_set if tr.matches_enc(BleAdvEncCmd(0x12))]) == 1
+    # base and override translators not modified
+    assert tr_on.reverse
+    assert tr_new_rev.direct
 
 
 class _TestCodec(BleAdvCodec):

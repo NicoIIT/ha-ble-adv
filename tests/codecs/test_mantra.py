@@ -3,7 +3,8 @@
 # ruff: noqa: S101
 
 import pytest
-from ble_adv.codecs.models import BleAdvAdvertisement, BleAdvCodec
+from ble_adv.codecs.const import ATTR_DIR, ATTR_ON, ATTR_PRESET, ATTR_PRESET_BREEZE, ATTR_PRESET_SLEEP, ATTR_SPEED, ATTR_SPEED_COUNT, FAN_TYPE
+from ble_adv.codecs.models import BleAdvAdvertisement, BleAdvCodec, BleAdvEncCmd, BleAdvEntAttr
 
 from . import CODECS, _TestEncoderBase, _TestEncoderFull, _TestEncoderFullAll
 
@@ -538,3 +539,138 @@ def test_r00134_translator_set_is_opt_in() -> None:
     assert conf is not None
     assert codec.enc_to_ent(enc_cmd, BleAdvCodec.DEF_TRANS_NAME) == []
     assert len(codec.enc_to_ent(enc_cmd, "R00134 remote")) == 1
+
+
+# Frames encoded with the codec from the button codes of a physical R00128 remote (Mantra Himalaya Mini) listened live
+@pytest.mark.parametrize(
+    _TestEncoderFullAll.PARAM_NAMES,
+    [
+        # MAIN FAN Toggle
+        (
+            "mantra_v0",
+            [],
+            "R00128 remote",
+            "02.01.1A.15.FF.4E.6F.72.0E.01.21.06.49.6B.A7.C7.3A.58.6B.07.43.AC.AF.62.A7",
+            "cmd: 0x01, param: 0x04, args: [0,0,0]",
+            "id: 0x0000A1B2, index: 0, tx: 289, seed: 0x0000",
+            "fan_0: ['on', 'dir'] / {'on': 'toggle', 'dir': True}",
+        ),
+        # FAN Speed +1/31
+        (
+            "mantra_v0",
+            [],
+            "R00128 remote",
+            "02.01.1A.15.FF.4E.6F.72.0E.01.22.06.49.68.93.04.EB.AB.20.9B.55.7F.23.40.BA",
+            "cmd: 0x01, param: 0x12, args: [0,0,0]",
+            "id: 0x0000A1B2, index: 0, tx: 290, seed: 0x0000",
+            "fan_0: ['on', 'cmd'] / {'on': True, 'cmd': 'S+', 'step': 0.03225806451612903}",
+        ),
+        # FAN Speed -1/31
+        (
+            "mantra_v0",
+            [],
+            "R00128 remote",
+            "02.01.1A.15.FF.4E.6F.72.0E.01.23.06.49.69.80.BA.5B.05.E6.1C.58.CE.58.A1.4E",
+            "cmd: 0x01, param: 0x13, args: [0,0,0]",
+            "id: 0x0000A1B2, index: 0, tx: 291, seed: 0x0000",
+            "fan_0: ['on', 'cmd'] / {'on': True, 'cmd': 'S-', 'step': 0.03225806451612903}",
+        ),
+        # FAN Direction Reverse (Winter)
+        (
+            "mantra_v0",
+            [],
+            "R00128 remote",
+            "02.01.1A.15.FF.4E.6F.72.0E.01.24.06.49.6E.FA.83.48.4D.B7.89.78.D8.3B.04.81",
+            "cmd: 0x01, param: 0x14, args: [0,0,0]",
+            "id: 0x0000A1B2, index: 0, tx: 292, seed: 0x0000",
+            "fan_0: ['on', 'dir'] / {'on': True, 'dir': False}",
+        ),
+        # FAN Sleep: slowest of the 31 speed levels
+        (
+            "mantra_v0",
+            [],
+            "R00128 remote",
+            "02.01.1A.15.FF.4E.6F.72.0E.01.28.06.49.62.29.8C.0F.80.99.BB.23.96.0B.8C.F7",
+            "cmd: 0x01, param: 0x0E, args: [0,0,0]",
+            "id: 0x0000A1B2, index: 0, tx: 296, seed: 0x0000",
+            "fan_0: ['on', 'speed'] / {'speed_count': 31, 'on': True, 'speed': 1}",
+        ),
+        # Timer 1h
+        (
+            "mantra_v0",
+            [],
+            "R00128 remote",
+            "02.01.1A.15.FF.4E.6F.72.0E.01.29.06.49.63.3A.32.BF.2E.5F.3A.2E.27.70.6D.03",
+            "cmd: 0x01, param: 0x09, args: [0,0,0]",
+            "id: 0x0000A1B2, index: 0, tx: 297, seed: 0x0000",
+            "device_0: ['cmd'] / {'cmd': 'timer', 's': 3600}",
+        ),
+        # Timer cancel
+        (
+            "mantra_v0",
+            [],
+            "R00128 remote",
+            "02.01.1A.15.FF.4E.6F.72.0E.01.2A.06.49.60.0E.F1.6E.DD.14.B4.38.F4.FC.4F.1E",
+            "cmd: 0x01, param: 0x0D, args: [0,0,0]",
+            "id: 0x0000A1B2, index: 0, tx: 298, seed: 0x0000",
+            "device_0: ['cmd'] / {'cmd': 'timer', 's': 0}",
+        ),
+        # Light / CT cycle (BR 100%)
+        (
+            "mantra_v0",
+            [],
+            "R00128 remote",
+            "02.01.1A.15.FF.4E.6F.72.0E.01.2B.06.49.61.1D.4F.DE.73.D2.26.35.45.87.AE.EA",
+            "cmd: 0x01, param: 0x19, args: [0,0,0]",
+            "id: 0x0000A1B2, index: 0, tx: 299, seed: 0x0000",
+            "light_0: ['on', 'br'] / {'on': True, 'br': 1.0}",
+        ),
+        # K+
+        (
+            "mantra_v0",
+            [],
+            "R00128 remote",
+            "02.01.1A.15.FF.4E.6F.72.0E.01.25.06.49.6F.E9.3D.F8.E3.71.0E.75.69.40.E5.75",
+            "cmd: 0x01, param: 0x15, args: [0,0,0]",
+            "id: 0x0000A1B2, index: 0, tx: 293, seed: 0x0000",
+            "light_0: ['on', 'cmd'] / {'sub_type': 'cww', 'on': True, 'cmd': 'K+', 'step': 0.16666666666666666}",
+        ),
+        # BR+
+        (
+            "mantra_v0",
+            [],
+            "R00128 remote",
+            "02.01.1A.15.FF.4E.6F.72.0E.01.27.06.49.6D.CE.40.99.BE.FC.00.6E.0B.B7.26.9C",
+            "cmd: 0x01, param: 0x17, args: [0,0,0]",
+            "id: 0x0000A1B2, index: 0, tx: 295, seed: 0x0000",
+            "light_0: ['on', 'cmd'] / {'sub_type': 'cww', 'on': True, 'cmd': 'B+', 'step': 0.14285714285714285}",
+        ),
+    ],
+)
+class TestEncoderMantraV0RemoteR00128(_TestEncoderFullAll):
+    """Mantra Encoder / Decoder V0 R00128 Remote tests."""
+
+    _with_reverse = False
+
+
+def test_r00128_translator_set() -> None:
+    """Check the R00128 translator set only changes the reverse translation of the R00128 remote buttons."""
+    codec = CODECS["mantra_v0"]
+    # 0x13 is unknown in the default translator set, 0x12 / 0x14 are forward / reverse
+    assert codec.enc_to_ent(BleAdvEncCmd(0x01, 0x13), BleAdvCodec.DEF_TRANS_NAME) == []
+    assert repr(codec.enc_to_ent(BleAdvEncCmd(0x01, 0x12), BleAdvCodec.DEF_TRANS_NAME)) == "[fan_0: ['dir'] / {'dir': True}]"
+    # direct (HA -> device) translation strictly identical to the default translator set
+    for ent_attr in [
+        BleAdvEntAttr([ATTR_DIR], {ATTR_DIR: True}, FAN_TYPE, 0),
+        BleAdvEntAttr([ATTR_DIR], {ATTR_DIR: False}, FAN_TYPE, 0),
+        BleAdvEntAttr([ATTR_ON], {ATTR_ON: True}, FAN_TYPE, 0),
+        BleAdvEntAttr([ATTR_SPEED], {ATTR_ON: True, ATTR_SPEED: 3, ATTR_SPEED_COUNT: 6}, FAN_TYPE, 0),
+        BleAdvEntAttr([ATTR_PRESET], {ATTR_PRESET: ATTR_PRESET_SLEEP}, FAN_TYPE, 0),
+        BleAdvEntAttr([ATTR_PRESET], {ATTR_PRESET: ATTR_PRESET_BREEZE}, FAN_TYPE, 0),
+    ]:
+        def_cmds = codec.ent_to_enc(ent_attr, BleAdvCodec.DEF_TRANS_NAME)
+        assert len(def_cmds) == 1
+        assert codec.ent_to_enc(ent_attr, "R00128 remote") == def_cmds
+    # app commands still decoded the same way
+    for enc_cmd in [BleAdvEncCmd(0x01, 0x07), BleAdvEncCmd(0x03, 0x01, 12), BleAdvEncCmd(0x01, 0x05)]:
+        assert codec.enc_to_ent(enc_cmd, "R00128 remote") == codec.enc_to_ent(enc_cmd, BleAdvCodec.DEF_TRANS_NAME)
