@@ -381,6 +381,125 @@ class TestEncoderZhijiaFull(_TestEncoderFull):
 @pytest.mark.parametrize(
     _TestEncoderFull.PARAM_NAMES,
     [
+        # V1c Remote - SETUP / PAIR
+        (
+            "zhijia_vr1c",
+            "02.01.1A.14.FF.F0.FF.B9.13.EC.B9.BD.B9.46.A0.B8.1B.B8.BB.4B.AD.A3.16.BF",
+            "cmd: 0xA2, param: 0x00, args: [0,0,0]",
+            "id: 0x0DA755, index: 255, tx: 4, seed: 0x0000",
+            "device_0: ['cmd'] / {'cmd': 'pair'}",
+        ),
+        # V1c Remote - ON
+        (
+            "zhijia_vr1c",
+            "02.01.1A.14.FF.F0.FF.B9.24.EC.B9.8D.B9.46.A0.B8.1C.B8.BB.4B.9D.A3.11.BF",
+            "cmd: 0xA5, param: 0x00, args: [0,0,0]",
+            "id: 0x0DA755, index: 255, tx: 52, seed: 0x0000",
+            "light_0: ['on'] / {'on': True}",
+        ),
+        # V1c Remote - OFF
+        (
+            "zhijia_vr1c",
+            "02.01.1A.14.FF.F0.FF.B9.26.EC.B9.8C.B9.46.A0.B8.1F.B8.BB.4B.9C.A3.12.BF",
+            "cmd: 0xA6, param: 0x00, args: [0,0,0]",
+            "id: 0x0DA755, index: 255, tx: 53, seed: 0x0000",
+            "light_0: ['on'] / {'on': False}",
+        ),
+        # V1c Remote - Night mode
+        (
+            "zhijia_vr1c",
+            "02.01.1A.14.FF.F0.FF.B9.2C.EC.B9.87.B9.46.A0.B8.1E.B8.BB.4B.97.A3.13.BF",
+            "cmd: 0xA7, param: 0x00, args: [0,0,0]",
+            "id: 0x0DA755, index: 255, tx: 62, seed: 0x0000",
+            "light_0: ['on', 'cold', 'warm'] / {'sub_type': 'cww', 'on': True, 'cold': 0.1, 'warm': 0.1}",
+        ),
+        # V1c Remote - Filled Sun (cold)
+        (
+            "zhijia_vr1c",
+            "02.01.1A.14.FF.F0.FF.43.D1.EC.B9.8F.B9.46.A0.B8.11.B8.BB.4B.9F.A3.1C.BF",
+            "cmd: 0xA8, param: 0x00, args: [250,0,0]",
+            "id: 0x0DA755, index: 255, tx: 54, seed: 0x0000",
+            "light_0: ['cold', 'warm'] / {'sub_type': 'cww', 'cold': 1.0, 'warm': 0.0}",
+        ),
+        # V1c Remote - Outline Sun (warm)
+        (
+            "zhijia_vr1c",
+            "02.01.1A.14.FF.F0.FF.B9.D5.EC.43.8B.B9.46.A0.B8.11.B8.BB.4B.9B.A3.1C.BF",
+            "cmd: 0xA8, param: 0x00, args: [0,250,0]",
+            "id: 0x0DA755, index: 255, tx: 50, seed: 0x0000",
+            "light_0: ['cold', 'warm'] / {'sub_type': 'cww', 'cold': 0.0, 'warm': 1.0}",
+        ),
+        # V1c Remote - Half-filled circle
+        (
+            "zhijia_vr1c",
+            "02.01.1A.14.FF.F0.FF.C4.2E.EC.C4.8A.B9.46.A0.B8.11.B8.BB.4B.9A.A3.1C.BF",
+            "cmd: 0xA8, param: 0x00, args: [125,125,0]",
+            "id: 0x0DA755, index: 255, tx: 51, seed: 0x0000",
+            "light_0: ['cold', 'warm'] / {'sub_type': 'cww', 'cold': 0.5, 'warm': 0.5}",
+        ),
+        # V1c Remote - Full circle
+        (
+            "zhijia_vr1c",
+            "02.01.1A.14.FF.F0.FF.43.1E.EC.43.BA.B9.46.A0.B8.11.B8.BB.4B.AA.A3.1C.BF",
+            "cmd: 0xA8, param: 0x00, args: [250,250,0]",
+            "id: 0x0DA755, index: 255, tx: 3, seed: 0x0000",
+            "light_0: ['cold', 'warm'] / {'sub_type': 'cww', 'cold': 1.0, 'warm': 1.0}",
+        ),
+        # V1c Remote - BR+
+        (
+            "zhijia_vr1c",
+            "02.01.1A.14.FF.F0.FF.B9.35.EC.B9.90.B9.46.A0.B8.10.B8.BB.4B.80.A3.1D.BF",
+            "cmd: 0xA9, param: 0x00, args: [0,0,0]",
+            "id: 0x0DA755, index: 255, tx: 41, seed: 0x0000",
+            "light_0: ['cmd'] / {'sub_type': 'cww', 'cmd': 'B+', 'step': 0.1}",
+        ),
+        # V1c Remote - BR-
+        (
+            "zhijia_vr1c",
+            "02.01.1A.14.FF.F0.FF.B9.3E.EC.B9.98.B9.46.A0.B8.13.B8.BB.4B.88.A3.1E.BF",
+            "cmd: 0xAA, param: 0x00, args: [0,0,0]",
+            "id: 0x0DA755, index: 255, tx: 33, seed: 0x0000",
+            "light_0: ['cmd'] / {'sub_type': 'cww', 'cmd': 'B-', 'step': 0.1}",
+        ),
+        # V1c Remote - K+
+        (
+            "zhijia_vr1c",
+            "02.01.1A.14.FF.F0.FF.B9.04.EC.B9.A3.B9.46.A0.B8.12.B8.BB.4B.B3.A3.1F.BF",
+            "cmd: 0xAB, param: 0x00, args: [0,0,0]",
+            "id: 0x0DA755, index: 255, tx: 26, seed: 0x0000",
+            "light_0: ['cmd'] / {'sub_type': 'cww', 'cmd': 'K+', 'step': 0.1}",
+        ),
+        # V1c Remote - K-
+        (
+            "zhijia_vr1c",
+            "02.01.1A.14.FF.F0.FF.B9.08.EC.B9.A8.B9.46.A0.B8.15.B8.BB.4B.B8.A3.18.BF",
+            "cmd: 0xAC, param: 0x00, args: [0,0,0]",
+            "id: 0x0DA755, index: 255, tx: 17, seed: 0x0000",
+            "light_0: ['cmd'] / {'sub_type': 'cww', 'cmd': 'K-', 'step': 0.1}",
+        ),
+        # V1c Remote - secondary light ON
+        (
+            "zhijia_vr1c",
+            "02.01.1A.14.FF.F0.FF.B9.25.EC.B9.86.B9.46.A0.B8.16.B8.BB.4B.96.A3.1B.BF",
+            "cmd: 0xAF, param: 0x00, args: [0,0,0]",
+            "id: 0x0DA755, index: 255, tx: 63, seed: 0x0000",
+            "light_1: ['on'] / {'on': True}",
+        ),
+    ],
+)
+class TestEncoderZhijiaV1c(_TestEncoderFull):
+    """Zhi Jia V1c remote decode tests.
+
+    Reverse encoding is disabled: the XOR key is not carried in the decoded
+    command, so a captured frame cannot be re-encoded byte-for-byte.
+    """
+
+    _with_reverse = False
+
+
+@pytest.mark.parametrize(
+    _TestEncoderFull.PARAM_NAMES,
+    [
         # Night Mode (No Direct)
         (
             "zhijia_v0",
