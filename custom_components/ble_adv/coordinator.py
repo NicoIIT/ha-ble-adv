@@ -39,6 +39,8 @@ class BleAdvBaseDevice:
         interval: int,
         duration: int,
         config: BleAdvConfig,
+        *,
+        non_connectable: bool = False,
     ) -> None:
         self.coordinator: BleAdvCoordinator = coordinator
         self.unique_id: str = unique_id
@@ -49,6 +51,7 @@ class BleAdvBaseDevice:
         self.repeat: int = repeat
         self.interval: int = interval
         self.duration: int = duration
+        self.non_connectable = non_connectable
 
         self.in_use_codec_ids: set[str] = set()
         self._listeners: list[tuple[str, BleAdvConfig, bool]] = []
@@ -105,7 +108,15 @@ class BleAdvBaseDevice:
         self.config.seed = 0
         advs: list[BleAdvAdvertisement] = self.codec.encode_advs(enc_cmd, self.config)
         for adapter_id in self.adapter_ids:
-            qi = BleAdvQueueItem(enc_cmd.cmd, self.repeat, self.duration, self.interval, [x.to_raw() for x in advs], self.codec.ign_duration)
+            qi = BleAdvQueueItem(
+                enc_cmd.cmd,
+                self.repeat,
+                self.duration,
+                self.interval,
+                [x.to_raw() for x in advs],
+                self.codec.ign_duration,
+                non_connectable=self.non_connectable,
+            )
             await self.coordinator.advertise(adapter_id, self.unique_id, qi)
 
     async def advertise(self, ent_attr: BleAdvEntAttr) -> None:

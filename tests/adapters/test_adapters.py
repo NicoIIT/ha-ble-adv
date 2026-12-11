@@ -163,6 +163,35 @@ async def test_adapter_ext_adv(mock_socket: _AsyncSocketMock) -> None:
     await hci_adapter.async_final()
 
 
+@pytest.mark.parametrize("extended", [False, True])
+async def test_non_connectable_advertising(mock_socket: _AsyncSocketMock, *, extended: bool) -> None:
+    mgmt_send = mock.AsyncMock()
+    adapter = BluetoothHCIAdapter("hci0", 0, "mac", mgmt_send, mock.AsyncMock(), mock.AsyncMock())
+    adapter._async_socket = mock_socket
+    mock_socket.hci_ext_adv = extended
+    mock_socket.hci_adv_not_allowed = not extended
+    await adapter.async_init()
+    mock_socket.get_calls()
+    mock_socket.hci_adv_not_allowed = False
+
+    await adapter.enqueue("device", BleAdvQueueItem(20, 1, 150, 30, [b"payload"], 2, non_connectable=True))
+    await adapter.drain()
+    calls = mock_socket.get_calls()
+
+    if extended:
+        legacy_properties = adv_ext_msg(30, b"payload")
+        kind, opcode, parameters = legacy_properties[1]
+        legacy_properties[1] = (kind, opcode, parameters[:1] + b"\x10\x00" + parameters[3:])
+        assert calls == legacy_properties
+    else:
+        legacy_packet = adv_msg(100, b"payload")
+        kind, opcode, parameters = legacy_packet[1]
+        legacy_packet[1] = (kind, opcode, parameters[:4] + b"\x03" + parameters[5:])
+        assert calls == legacy_packet
+    mgmt_send.assert_not_awaited()
+    await adapter.async_final()
+
+
 async def test_adapter_mgmt_adv(mock_socket: _AsyncSocketMock) -> None:
     mock_mgmt_cmd = mock.AsyncMock()
     hci_adapter_adv_mgmt = BluetoothHCIAdapter("hci0", 0, "mac", mock_mgmt_cmd, mock.AsyncMock(), mock.AsyncMock())

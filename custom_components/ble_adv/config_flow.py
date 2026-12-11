@@ -61,6 +61,7 @@ from .const import (
     CONF_LIGHTS,
     CONF_MAX_ENTITY_NB,
     CONF_MIN_BRIGHTNESS,
+    CONF_NON_CONNECTABLE_ADVERTISING,
     CONF_PAIRED,
     CONF_PARAMS,
     CONF_PHONE_APP,
@@ -919,6 +920,9 @@ class BleAdvConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Optional(CONF_DURATION, default=def_tech[CONF_DURATION]): selector.NumberSelector(
                     selector.NumberSelectorConfig(step=50, min=100, max=2000, mode=selector.NumberSelectorMode.SLIDER)
                 ),
+                vol.Optional(
+                    CONF_NON_CONNECTABLE_ADVERTISING, default=def_tech.get(CONF_NON_CONNECTABLE_ADVERTISING, False)
+                ): selector.BooleanSelector(),
                 vol.Optional(CONF_INTERVAL, default=def_tech[CONF_INTERVAL]): selector.NumberSelector(
                     selector.NumberSelectorConfig(step=10, min=10, max=150, mode=selector.NumberSelectorMode.BOX)
                 ),

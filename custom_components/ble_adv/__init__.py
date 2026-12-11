@@ -36,6 +36,7 @@ from .const import (
     CONF_LIGHTS,
     CONF_MAINTAINER_MENUS,
     CONF_MAX_ENTITY_NB,
+    CONF_NON_CONNECTABLE_ADVERTISING,
     CONF_PAIRED,
     CONF_PARAMS,
     CONF_RAW,
@@ -229,6 +230,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: BleAdvConfigEntry) -> bo
         tech_conf[CONF_DURATION],
         BleAdvConfig(device_conf[CONF_FORCED_ID], device_conf[CONF_INDEX], device_conf.get(CONF_PARAMS), tech_conf.get(CONF_TRANS_SET)),
         coordinator,
+        non_connectable=tech_conf.get(CONF_NON_CONNECTABLE_ADVERTISING, False),
     )
     for rconf in entry.data[CONF_REMOTES]:
         entry.runtime_data.add_listener(

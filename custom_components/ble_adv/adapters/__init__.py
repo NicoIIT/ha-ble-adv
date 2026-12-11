@@ -32,6 +32,7 @@ class BleAdvAdapterAdvItem:
     repeat: int
     data: bytes
     ign_duration: int
+    non_connectable: bool = False
 
     def __repr__(self) -> str:
         return f"duration: {self.interval}ms, repeat: {self.repeat}, {self.data.hex().upper()}"
@@ -40,12 +41,23 @@ class BleAdvAdapterAdvItem:
 class BleAdvQueueItem:
     """MultiQueue Item."""
 
-    def __init__(self, key: int | None, repeat: int, delay_after: int, interval: int, data: list[bytes], ign_duration: int) -> None:
+    def __init__(
+        self,
+        key: int | None,
+        repeat: int,
+        delay_after: int,
+        interval: int,
+        data: list[bytes],
+        ign_duration: int,
+        *,
+        non_connectable: bool = False,
+    ) -> None:
         """Init MultiQueue Item."""
         self.key: int | None = key
         self.delay_after: int = delay_after
         self.data: list[bytes] = data
         self.ign_duration = ign_duration
+        self.non_connectable = non_connectable
         self._repeat: int = repeat if len(data) == 1 else 1
         self._interval: int = interval
         self._adv_items: list[BleAdvAdapterAdvItem] = []
@@ -56,7 +68,9 @@ class BleAdvQueueItem:
         repeats = [adapter_max_repeat] * floor(self._repeat / adapter_max_repeat)
         if (rem_repeats := self._repeat % adapter_max_repeat) > 0:
             repeats.append(rem_repeats)
-        self._adv_items = [BleAdvAdapterAdvItem(self._interval, rep, data, self.ign_duration) for data in self.data for rep in repeats]
+        self._adv_items = [
+            BleAdvAdapterAdvItem(self._interval, rep, data, self.ign_duration, self.non_connectable) for data in self.data for rep in repeats
+        ]
 
     def has_next(self) -> bool:
         """Return True if some items remains."""
@@ -70,11 +84,11 @@ class BleAdvQueueItem:
 
     def __hash__(self) -> int:
         """Hash."""
-        return hash((self.key, *self.data))
+        return hash((self.key, self.non_connectable, *self.data))
 
     def __eq__(self, comp: Self) -> bool:
         """Equality."""
-        return (self.key == comp.key) and (self.data == comp.data)
+        return self.key == comp.key and self.data == comp.data and self.non_connectable == comp.non_connectable
 
 
 type AdvRecvCallback = Callable[[str, str, bytes], Coroutine[Any, Any, None]]
@@ -401,31 +415,36 @@ class BluetoothHCIAdapter(BleAdvAdapter):
         async with self._adv_lock:
             min_adv = max(0x20, int(item.interval * 1.6))
             duration = float(0.0009 * item.repeat * item.interval)
+            if item.non_connectable and not self._use_ext_adv:
+                # Bluetooth 4.x requires a 100 ms minimum for legacy ADV_NONCONN_IND.
+                min_adv = max(0xA0, min_adv)
+                duration = max(duration, 0.11 * item.repeat)
             if self._use_ext_adv:
-                await self._hci_ext_advertise(min_adv, duration, item.data)
-            elif self._use_mgmt_adv:
+                await self._hci_ext_advertise(min_adv, duration, item.data, non_connectable=item.non_connectable)
+            elif self._use_mgmt_adv and not item.non_connectable:
                 await self._mgmt_advertise(duration, item.data)
             else:
-                await self._hci_advertise(min_adv, duration, item.data)
+                await self._hci_advertise(min_adv, duration, item.data, non_connectable=item.non_connectable)
 
     async def _set_advertise_enable(self, *, enabled: bool = True) -> int:
         ret, _ = await self._send_hci_cmd(self.OCF_LE_SET_ADVERTISE_ENABLE, bytearray([0x01 if enabled else 0x00]), log_on_error=enabled)
         return ret
 
-    async def _set_advertising_parameter(self, min_interval: int = 0xA0, max_interval: int = 0xA0) -> None:
+    async def _set_advertising_parameter(self, min_interval: int = 0xA0, max_interval: int = 0xA0, *, non_connectable: bool = False) -> None:
         params = bytearray()
         params += min_interval.to_bytes(2, "little")
         params += max_interval.to_bytes(2, "little")
-        params += bytes([0, 0, 0, 0, 0, 0, 0, 0, 0, 0x07, 0])
+        # Advertising type: ADV_NONCONN_IND (0x03) or ADV_IND (0x00).
+        params += bytes([0x03 if non_connectable else 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0x07, 0])
         await self._send_hci_cmd(self.OCF_LE_SET_ADVERTISING_PARAMETERS, params)
 
     async def _set_advertising_data(self, data: bytes) -> None:
         # The full packet size must be 32 bytes (len on one byte, data on 31 bytes even if shorter), so if needed we pad with 0x00
         await self._send_hci_cmd(self.OCF_LE_SET_ADVERTISING_DATA, bytearray([len(data), *data.ljust(31, b"\x00")]))
 
-    async def _hci_advertise(self, min_adv: int, duration: float, data: bytes) -> None:
+    async def _hci_advertise(self, min_adv: int, duration: float, data: bytes, *, non_connectable: bool = False) -> None:
         await self._set_advertise_enable(enabled=False)
-        await self._set_advertising_parameter(min_adv, min_adv)
+        await self._set_advertising_parameter(min_adv, min_adv, non_connectable=non_connectable)
         await self._set_advertising_data(data)
         await self._set_advertise_enable()
         await asyncio.sleep(duration)
@@ -438,12 +457,12 @@ class BluetoothHCIAdapter(BleAdvAdapter):
         ret, _ = await self._send_hci_cmd(self.OCF_LE_SET_EXT_ADVERTISE_ENABLE, cmd, log_on_error=enabled)
         return ret
 
-    async def _set_ext_advertising_parameter(self, min_interval: int = 0xA0, max_interval: int = 0xA0) -> None:
+    async def _set_ext_advertising_parameter(self, min_interval: int = 0xA0, max_interval: int = 0xA0, *, non_connectable: bool = False) -> None:
         btaddr = [0x00] * 6
         cmd = struct.pack(
             "<BHHBHBBBB6BBBBBBBB",
             self.ADV_INST,
-            0x0013,  # Properties (Use legacy advertising PDUs / ADV_IND)
+            0x0010 if non_connectable else 0x0013,  # Legacy ADV_NONCONN_IND or ADV_IND
             min_interval,  # Min advertising interval
             0x00,
             max_interval,  # Max advertising interval
@@ -467,9 +486,9 @@ class BluetoothHCIAdapter(BleAdvAdapter):
         cmd = struct.pack(f"<BBBB{data_len}B", self.ADV_INST, 0x03, 0x01, data_len, *data)
         await self._send_hci_cmd(self.OCF_LE_SET_EXT_ADVERTISING_DATA, cmd)
 
-    async def _hci_ext_advertise(self, min_adv: int, duration: float, data: bytes) -> None:
+    async def _hci_ext_advertise(self, min_adv: int, duration: float, data: bytes, *, non_connectable: bool = False) -> None:
         await self._set_ext_advertise_enable(enabled=False)
-        await self._set_ext_advertising_parameter(min_adv, min_adv)
+        await self._set_ext_advertising_parameter(min_adv, min_adv, non_connectable=non_connectable)
         await self._set_ext_advertising_data(data)
         await self._set_ext_advertise_enable()
         await asyncio.sleep(duration)

@@ -249,8 +249,12 @@ class BleAdvDevice(BleAdvBaseDevice):
         duration: int,
         config: BleAdvConfig,
         coordinator: BleAdvCoordinator,
+        *,
+        non_connectable: bool = False,
     ) -> None:
-        super().__init__(coordinator, unique_id, codec_id, adapter_ids, int(repeat), int(interval), int(duration), config)
+        super().__init__(
+            coordinator, unique_id, codec_id, adapter_ids, int(repeat), int(interval), int(duration), config, non_connectable=non_connectable
+        )
         self.hass: HomeAssistant = hass
         self.name: str = name
         self.codec_name: str = codec_from_dyn(self.codec_id, self.config.codec_params)

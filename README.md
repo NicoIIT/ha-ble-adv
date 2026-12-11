@@ -84,6 +84,8 @@ Future developments are tracked in [github feature requests](https://github.com/
 * [How it is working](https://github.com/NicoIIT/ha-ble-adv/wiki/How-it-is-working)
 * [Configuration Guide](https://github.com/NicoIIT/ha-ble-adv/wiki/Configuration-Guide)
 * [Troubleshooting Guide](https://github.com/NicoIIT/ha-ble-adv/wiki/Troubleshooting-Guide)
+
+For a device using a local HCI adapter, **Reconfigure → Technical Parameters → Non-connectable advertising (HCI)** selects `ADV_NONCONN_IND`. Some controllers support this mode while they have an active BLE connection, even if they reject the default connectable advertising mode. Enable it for the device that needs it and check that the device still responds to its commands.
 * [Advanced Customization Guide](https://github.com/NicoIIT/ha-ble-adv/wiki/Customization-Guide)
 * [Contributing Guide](CONTRIBUTING.md)
 
