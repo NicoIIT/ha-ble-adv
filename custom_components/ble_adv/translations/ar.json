@@ -1,0 +1,497 @@
+{
+  "title": "الأجهزة المتحكَّم بها عبر إعلانات Bluetooth منخفض الطاقة",
+  "config": {
+    "step": {
+      "user": {
+        "description": "قبل البدء، تأكد من وجودك في الغرفة نفسها التي فيها الجهاز الذي تريد التحكم فيه!",
+        "menu_options": {
+          "wait_config": "نسخ إعداد تطبيق الهاتف المقترن (موصى به)",
+          "pair": "الاقتران",
+          "tools": "الأدوات والمساعدات"
+        }
+      },
+      "no_adapters": {
+        "description": "لم يتم العثور على محوّل Bluetooth يدعم إعلانات BLE.\nيرجى مراجعة [دليل استكشاف الأخطاء - الخطوة 1.2]({url}).",
+        "menu_options": {
+          "abort_no_adapters": "إلغاء",
+          "open_issue": "فتح بلاغ"
+        }
+      },
+      "tools": {
+        "title": "الأدوات والمساعدات",
+        "description": "قسم الأدوات",
+        "menu_options": {
+          "diag": "ملف التشخيص",
+          "manual": "إدخال يدوي (للخبراء)",
+          "inject": "حقن بيانات خام",
+          "listen_raw": "الاستماع إلى BLE ADV",
+          "decode_raw": "فك ترميز BLE ADV خام"
+        }
+      },
+      "diag": {
+        "title": "ملف التشخيص"
+      },
+      "listen_raw": {
+        "title": "الاستماع إلى BLE ADV"
+      },
+      "listen_raw_res": {
+        "title": "الاستماع إلى BLE ADV",
+        "description": "إعلانات BLE المستلمة:\n{advs}",
+        "menu_options": {
+          "listen_raw": "إعادة المحاولة",
+          "tools": "العودة إلى الأدوات"
+        }
+      },
+      "inject": {
+        "title": "الحقن اليدوي",
+        "description": "للمستخدمين المتمرسين، حقن بيانات خام",
+        "data": {
+          "adapter_id": "محوّل BLE ADV",
+          "raw": "البيانات الخام",
+          "interval": "الفاصل الزمني",
+          "repeat": "التكرار"
+        }
+      },
+      "inject_res": {
+        "title": "نتيجة الحقن",
+        "description": "تم الحقن.",
+        "menu_options": {
+          "inject": "حقن بيانات خام جديدة",
+          "tools": "العودة إلى الأدوات"
+        }
+      },
+      "decode_raw": {
+        "title": "فك ترميز BLE ADV خام",
+        "data": {
+          "raw": "البيانات الخام"
+        }
+      },
+      "decode_raw_res": {
+        "title": "نتيجة فك ترميز BLE ADV خام",
+        "description": "{conf}",
+        "menu_options": {
+          "decode_raw": "فك ترميز بيانات خام جديدة",
+          "tools": "العودة إلى الأدوات"
+        }
+      },
+      "manual": {
+        "title": "إدخال يدوي",
+        "description": "للمستخدمين المتمرسين، عند الانتقال من ESPHome مثلًا",
+        "data": {
+          "name": "اسم الجهاز",
+          "codec_id": "الترميز (Codec)",
+          "adapter_id": "محوّل BLE ADV",
+          "forced_id": "المعرّف المفروض",
+          "index": "الفهرس"
+        }
+      },
+      "wait_config": {
+        "title": "الاستماع إلى الإعداد من تطبيق الهاتف المقترن."
+      },
+      "no_config": {
+        "description": "لم يُلتقط أي إعداد خلال 10 ثوانٍ",
+        "menu_options": {
+          "wait_config": "إعادة المحاولة",
+          "abort_config": "إلغاء",
+          "open_issue": "فتح بلاغ"
+        }
+      },
+      "test_light": {
+        "title": "اختبار الإعداد"
+      },
+      "test_fan": {
+        "title": "اختبار الإعداد"
+      },
+      "pair": {
+        "title": "الاقتران",
+        "description": "يرجى اختيار محوّل Bluetooth المناسب وتطبيق الهاتف من القوائم أدناه، ثم افصل التيار عن جهازك وأعِده، واضغط زر **إرسال** خلال 5 ثوانٍ (سيؤدي ذلك إلى إرسال أوامر الاقتران)",
+        "data": {
+          "adapter_id": "محوّل BLE ADV",
+          "phone_app": "تطبيق الهاتف"
+        }
+      },
+      "wait_pair": {
+        "title": "الاقتران"
+      },
+      "confirm_pair": {
+        "description": "هل نجح الاقتران؟ عادةً إذا نجح يومض الضوء، لكن ذلك يعتمد على نوع الضوء...",
+        "menu_options": {
+          "pair": "فشل الاقتران، أعد المحاولة",
+          "confirm_no_abort": "فشل الاقتران، إلغاء",
+          "blink": "نجح الاقتران، اختبر الإعدادات"
+        }
+      },
+      "choose_adapter": {
+        "title": "اختيار المحوّل",
+        "description": "التقط أكثر من محوّل Bluetooth بعض الإعدادات، يرجى اختيار الأقرب إلى جهازك",
+        "data": {
+          "adapter_id": "محوّل BLE ADV"
+        }
+      },
+      "confirm_light": {
+        "title": "التحقق",
+        "description": "اختبار الإعداد {nb}/{tot}:\n\n    Codec: {codec}\n    Id: {id}\n    Index: {index}\n\nهل ومض الضوء؟",
+        "menu_options": {
+          "confirm_yes": "نعم!",
+          "confirm_no_another": "لا، جرّب التالي.",
+          "confirm_no_abort": "لا، إلغاء.",
+          "open_issue": "لا، افتح بلاغًا",
+          "confirm_retry_last": "أعد المحاولة بالإعداد نفسه.",
+          "confirm_retry_all": "أعد المحاولة من الأول.",
+          "confirm_test_fan": "جهاز بلا ضوء، اختبر بالمروحة."
+        }
+      },
+      "confirm_fan": {
+        "title": "التحقق",
+        "description": "اختبار الإعداد {nb}/{tot}:\n\n    Codec: {codec}\n    Id: {id}\n    Index: {index}\n\nهل بدأت المروحة أو توقفت؟",
+        "menu_options": {
+          "confirm_yes": "نعم!",
+          "confirm_no_another": "لا، جرّب التالي.",
+          "confirm_no_abort": "لا، إلغاء.",
+          "open_issue": "لا، افتح بلاغًا",
+          "confirm_retry_last": "أعد المحاولة بالإعداد نفسه.",
+          "confirm_retry_all": "أعد المحاولة من الأول."
+        }
+      },
+      "open_issue": {
+        "title": "فتح بلاغ",
+        "description": "1. نزّل ملف التشخيص بالضغط على الزر أدناه\n2. افتح [بلاغًا]({url}) عن تدفق الإعداد وأرفق الملف به.",
+        "menu_options": {
+          "diag": "تنزيل ملف التشخيص"
+        }
+      },
+      "configure": {
+        "title": "الإعداد",
+        "description": "إعداد الكيانات وجهاز التحكم عن بُعد الفعلي والمعلمات التقنية.\nيمكن تعديل هذه المعلمات لاحقًا عبر مسار 'إعادة الإعداد'.",
+        "menu_options": {
+          "config_entities": "إعداد الأضواء / المراوح",
+          "config_remotes": "إعداد وحدة تحكم أخرى (جهاز تحكم عن بُعد فعلي، ..)",
+          "config_technical": "المعلمات التقنية",
+          "finalize": "إنهاء"
+        }
+      },
+      "config_entities": {
+        "title": "الكيانات المتحكَّم بها",
+        "description": "اختر الكيانات المراد إنشاؤها وخصائصها",
+        "sections": {
+          "light_0": {
+            "name": "الضوء الرئيسي",
+            "data": {
+              "type": "النوع",
+              "min_brightness": "أدنى سطوع",
+              "refresh_on_start": "فرض تحديث اللون / السطوع عند التشغيل",
+              "reversed": "عكس البارد / الدافئ",
+              "forced_cmds": "أوامر تُرسل دائمًا حتى لو لم يتغير شيء",
+              "effects": "أوضاع الإضاءة"
+            }
+          },
+          "light_1": {
+            "name": "الضوء الثاني",
+            "data": {
+              "type": "النوع",
+              "min_brightness": "أدنى سطوع",
+              "refresh_on_start": "فرض تحديث اللون / السطوع عند التشغيل",
+              "reversed": "عكس البارد / الدافئ",
+              "forced_cmds": "أوامر تُرسل دائمًا حتى لو لم يتغير شيء",
+              "effects": "أوضاع الإضاءة"
+            }
+          },
+          "light_2": {
+            "name": "الضوء الثالث",
+            "data": {
+              "type": "النوع",
+              "min_brightness": "أدنى سطوع",
+              "refresh_on_start": "فرض تحديث اللون / السطوع عند التشغيل",
+              "reversed": "عكس البارد / الدافئ",
+              "forced_cmds": "أوامر تُرسل دائمًا حتى لو لم يتغير شيء",
+              "effects": "أوضاع الإضاءة"
+            }
+          },
+          "fan_0": {
+            "name": "المروحة الرئيسية",
+            "data": {
+              "type": "النوع",
+              "direction": "تدعم تغيير الاتجاه",
+              "oscillating": "تدعم التذبذب",
+              "refresh_dir_on_start": "فرض تحديث الاتجاه عند التشغيل",
+              "refresh_osc_on_start": "فرض تحديث التذبذب عند التشغيل",
+              "forced_cmds": "أوامر تُرسل دائمًا حتى لو لم يتغير شيء",
+              "presets": "أوضاع المروحة"
+            }
+          },
+          "fan_1": {
+            "name": "المروحة الثانية",
+            "data": {
+              "type": "النوع",
+              "direction": "تدعم تغيير الاتجاه",
+              "oscillating": "تدعم التذبذب",
+              "refresh_dir_on_start": "فرض تحديث الاتجاه عند التشغيل",
+              "refresh_osc_on_start": "فرض تحديث التذبذب عند التشغيل",
+              "forced_cmds": "أوامر تُرسل دائمًا حتى لو لم يتغير شيء",
+              "presets": "أوضاع المروحة"
+            }
+          },
+          "fan_2": {
+            "name": "المروحة الثالثة",
+            "data": {
+              "type": "النوع",
+              "direction": "تدعم تغيير الاتجاه",
+              "oscillating": "تدعم التذبذب",
+              "refresh_dir_on_start": "فرض تحديث الاتجاه عند التشغيل",
+              "refresh_osc_on_start": "فرض تحديث التذبذب عند التشغيل",
+              "forced_cmds": "أوامر تُرسل دائمًا حتى لو لم يتغير شيء",
+              "presets": "أوضاع المروحة"
+            }
+          }
+        }
+      },
+      "config_remotes": {
+        "title": "اختيار وحدة التحكم المرتبطة",
+        "description": "اختر وحدة التحكم المرتبطة",
+        "data": {
+          "remote": "وحدة التحكم المرتبطة"
+        }
+      },
+      "config_remote": {
+        "title": "إعداد وحدة التحكم المرتبطة",
+        "description": "وحدة التحكم المرتبطة:\n\n    الاسم: {name}\n\n    Codec: {codec}\n    Id: {id}\n    Index: {index}",
+        "menu_options": {
+          "config_remote_delete": "حذف وحدة التحكم المرتبطة",
+          "config_remote_update": "تعديل خيارات وحدة التحكم المرتبطة",
+          "configure": "رجوع"
+        }
+      },
+      "wait_config_remote": {
+        "title": "إعداد وحدة تحكم مرتبطة جديدة"
+      },
+      "config_remote_update": {
+        "title": "إعداد خيارات وحدة التحكم المرتبطة",
+        "description": "وحدة التحكم المرتبطة:\n\n    Codec: {codec}\n    Id: {id}\n    Index: {index}",
+        "data": {
+          "name": "الاسم",
+          "paired": "تتحكم في الجهاز",
+          "tr_set": "مجموعة المترجِمات"
+        }
+      },
+      "config_technical": {
+        "title": "إعداد الخيارات التقنية",
+        "description": "يُبث كل أمر إلى المحوّل (أو المحوّلات) المحددة بعدد 'التكرارات'، وبالفاصل الزمني 'الفاصل الزمني' (مللي ثانية)، مع مراعاة تأخير 'أدنى مدة' بين أمرين مختلفين.\n\nلا تعدّل إلا إذا كنت تعرف ما تفعله!\n\nاستخدام عدة محوّلات غير مستحسن إطلاقًا، ولن يُقدَّم أي دعم له.",
+        "data": {
+          "tr_set": "مجموعة المترجِمات",
+          "adapter_ids": "محوّلات BLE ADV",
+          "interval": "الفاصل الزمني",
+          "repeats": "التكرارات",
+          "duration": "أدنى مدة"
+        }
+      },
+      "finalize": {
+        "title": "سمِّ جهازك",
+        "description": "هذه هي الخطوة الأخيرة!",
+        "data": {
+          "name": "اسم الجهاز"
+        }
+      }
+    },
+    "progress": {
+      "listen_raw": "الاستماع إلى إعلانات BLE\n{advs}",
+      "wait_pair": "جارٍ الاقتران...",
+      "wait_config": "يرجى الضغط على أي زر (ويُفضّل زر الاقتران) في تطبيق الهاتف الذي يتحكم في جهازك خلال {max_seconds} ثانية.",
+      "agg_config": "جارٍ تجميع بيانات الإعداد.",
+      "test_light": "جعل الضوء يومض باستخدام الإعداد {nb}/{tot}:\n\n    Codec: {codec}\n    Id: {id}\n    Index: {index}",
+      "test_fan": "تشغيل المروحة / إيقافها باستخدام الإعداد {nb}/{tot}:\n\n    Codec: {codec}\n    Id: {id}\n    Index: {index}",
+      "wait_config_remote": "يرجى الضغط على أي زر (ويُفضّل زر الاقتران) في وحدة التحكم خلال {max_seconds} ثانية."
+    },
+    "abort": {
+      "no_adapters": "لم يتم العثور على محوّل Bluetooth يدعم إعلانات BLE، جارٍ الإلغاء.",
+      "no_config": "لم يُكتشف أي إعداد أو يُختبر بنجاح.",
+      "not_implemented": "غير مُنفَّذ (حتى الآن)",
+      "reconfigure_successful": "تمت إعادة الإعداد بنجاح!",
+      "already_configured": "يوجد جهاز مُعدّ بالقيم نفسها (codec / id / index).\nمزيد من المعلومات في دليل استكشاف الأخطاء - الخطوة 3.3"
+    },
+    "error": {
+      "missing_entity": "يجب إعداد مروحة أو ضوء واحد على الأقل.",
+      "missing_adapter": "يجب اختيار محوّل واحد على الأقل."
+    }
+  },
+  "selector": {
+    "light": {
+      "options": {
+        "cww": "أبيض بارد / دافئ",
+        "onoff": "تشغيل / إيقاف فقط",
+        "rgb": "RGB",
+        "none": "لا شيء"
+      }
+    },
+    "fan": {
+      "options": {
+        "3speed": "مروحة بـ 3 مستويات",
+        "4speed": "مروحة بـ 4 مستويات",
+        "6speed": "مروحة بـ 6 مستويات",
+        "8speed": "مروحة بـ 8 مستويات",
+        "100speed": "مروحة بـ 100 مستوى",
+        "none": "لا شيء"
+      }
+    },
+    "remote": {
+      "options": {
+        "new": "وحدة تحكم مرتبطة جديدة"
+      }
+    },
+    "forced_cmds": {
+      "options": {
+        "turn_on": "تشغيل",
+        "turn_off": "إيقاف"
+      }
+    },
+    "effects": {
+      "options": {
+        "nm": "الوضع الليلي",
+        "rgb": "دورة RGB",
+        "rgbk": "دورة RGBK"
+      }
+    },
+    "presets": {
+      "options": {
+        "breeze": "نسيم طبيعي",
+        "sleep": "وضع النوم"
+      }
+    },
+    "tr_set": {
+      "options": {
+        "default": "الافتراضي",
+        "rev_on_off": "عكس التشغيل/الإيقاف",
+        "fl": "وميض",
+        "no_nm": "دون وضع ليلي",
+        "nm_as_effect": "الوضع الليلي كتأثير",
+        "nm_as_second_light": "الوضع الليلي كضوء ثانٍ",
+        "br_after_ct": "إعادة إرسال السطوع بعد درجة حرارة اللون"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "event": {
+        "name": "أمر مُرمَّز"
+      }
+    },
+    "switch": {
+      "silent": {
+        "name": "وضع بلا أوامر"
+      }
+    },
+    "fan": {
+      "fan_0": {
+        "name": "المروحة الرئيسية",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "breeze": "نسيم طبيعي",
+              "sleep": "وضع النوم"
+            }
+          }
+        }
+      },
+      "fan_1": {
+        "name": "المروحة الثانية",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "breeze": "نسيم طبيعي",
+              "sleep": "وضع النوم"
+            }
+          }
+        }
+      },
+      "fan_2": {
+        "name": "المروحة الثالثة",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "breeze": "نسيم طبيعي",
+              "sleep": "وضع النوم"
+            }
+          }
+        }
+      }
+    },
+    "light": {
+      "light_0": {
+        "name": "الضوء الرئيسي",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "nm": "الوضع الليلي",
+              "rgb": "دورة RGB",
+              "rgbk": "دورة RGBK"
+            }
+          }
+        }
+      },
+      "light_1": {
+        "name": "الضوء الثاني",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "nm": "الوضع الليلي",
+              "rgb": "دورة RGB",
+              "rgbk": "دورة RGBK"
+            }
+          }
+        }
+      },
+      "light_2": {
+        "name": "الضوء الثالث",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "nm": "الوضع الليلي",
+              "rgb": "دورة RGB",
+              "rgbk": "دورة RGBK"
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "inject_raw": {
+      "name": "حقن BLE ADV خام",
+      "description": "حقن BLE ADV خام بصيغة ست عشرية ثنائية.",
+      "fields": {
+        "adapter_id": {
+          "name": "معرّف المحوّل",
+          "description": "اسم المحوّل المراد استخدامه."
+        },
+        "raw": {
+          "name": "BLE ADV خام",
+          "description": "إعلان BLE الخام المراد إرساله."
+        },
+        "interval": {
+          "name": "الفاصل الزمني",
+          "description": "الفاصل الزمني بين إعلانين، بالمللي ثانية."
+        },
+        "repeat": {
+          "name": "التكرار",
+          "description": "سيُرسل الإعلان بعدد 'التكرار' من المرات."
+        },
+        "device_queue": {
+          "name": "اسم قائمة انتظار الجهاز",
+          "description": "اسم قائمة انتظار الجهاز المستهدف، ولا يطابق أي معرّف: يُستخدم للتمييز بين إعلانات الأجهزة المختلفة وتطبيق معالجة قائمة الانتظار المناسبة."
+        },
+        "duration": {
+          "name": "أدنى مدة",
+          "description": "أدنى مدة قبل إمكانية إرسال إعلان آخر بالمحوّل/الجهاز نفسه، بالمللي ثانية."
+        }
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "any_entity_state": "تغيّرت حالة أحد الكيانات",
+      "enc_cmd": "تم استلام أمر"
+    },
+    "action_type": {
+      "enc_cmd": "إرسال أمر"
+    }
+  }
+}
