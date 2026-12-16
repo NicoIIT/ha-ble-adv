@@ -304,10 +304,16 @@ class BluetoothHCIAdapter(BleAdvAdapter):
         self._cmd_lock: asyncio.Lock = asyncio.Lock()
         self._use_ext_adv = False
         self._use_mgmt_adv = False
+        self._use_nonconn_adv_type = False
 
     def diagnostic_dump(self) -> dict[str, Any]:
         """Diagnostic dump."""
-        return {**super().diagnostic_dump(), "extended_adv": self._use_ext_adv, "mgmt_adv": self._use_mgmt_adv}
+        return {
+            **super().diagnostic_dump(),
+            "extended_adv": self._use_ext_adv,
+            "mgmt_adv": self._use_mgmt_adv,
+            "use_nonconn_adv_type": self._use_nonconn_adv_type,
+        }
 
     async def open(self) -> None:
         """Open the adapters. Can throw exception if invalid."""
@@ -337,6 +343,7 @@ class BluetoothHCIAdapter(BleAdvAdapter):
 
         if not self._use_ext_adv:
             # Check if the HCI Raw advertising is possible or if we need to use mgmt:
+            await self._set_advertising_data(self.FAKE_ADV)  # just in case a previous one exists
             ret_enable = await self._set_advertise_enable(enabled=True)
             ret_disable = await self._set_advertise_enable(enabled=False)
             self._use_mgmt_adv = (ret_enable == self.HCI_DISALLOWED) and (ret_disable == self.HCI_DISALLOWED)
@@ -413,11 +420,14 @@ class BluetoothHCIAdapter(BleAdvAdapter):
         return ret
 
     async def _set_advertising_parameter(self, min_interval: int = 0xA0, max_interval: int = 0xA0) -> None:
-        params = bytearray()
-        params += min_interval.to_bytes(2, "little")
-        params += max_interval.to_bytes(2, "little")
-        params += bytes([0, 0, 0, 0, 0, 0, 0, 0, 0, 0x07, 0])
-        await self._send_hci_cmd(self.OCF_LE_SET_ADVERTISING_PARAMETERS, params)
+        cmd = struct.pack(
+            "<HHB10B",
+            max(0xA0, min_interval) if self._use_nonconn_adv_type else min_interval,
+            max(0xA0, max_interval) if self._use_nonconn_adv_type else max_interval,
+            0x03 if self._use_nonconn_adv_type else 0x00,
+            *[0, 0, 0, 0, 0, 0, 0, 0, 0x07, 0],
+        )
+        await self._send_hci_cmd(self.OCF_LE_SET_ADVERTISING_PARAMETERS, cmd)
 
     async def _set_advertising_data(self, data: bytes) -> None:
         # The full packet size must be 32 bytes (len on one byte, data on 31 bytes even if shorter), so if needed we pad with 0x00
@@ -427,10 +437,17 @@ class BluetoothHCIAdapter(BleAdvAdapter):
         await self._set_advertise_enable(enabled=False)
         await self._set_advertising_parameter(min_adv, min_adv)
         await self._set_advertising_data(data)
-        await self._set_advertise_enable()
+        ret = await self._set_advertise_enable()
+        if ret != self.HCI_SUCCESS:
+            # Command Not successful: try the other adv_type (ADV_IND vs ADV_NONCONN_IND)
+            self._add_diag(f"Failed to advertise - nonconn = {self._use_nonconn_adv_type} - trying the other type")
+            self._use_nonconn_adv_type = not self._use_nonconn_adv_type
+            await self._set_advertising_parameter(min_adv, min_adv)
+            await self._set_advertise_enable()
+
         await asyncio.sleep(duration)
         await self._set_advertise_enable(enabled=False)
-        # set a fake adv, just in case it would be re enabled
+        # Set a fake advertisement, just in case it would be re-enabled.
         await self._set_advertising_data(self.FAKE_ADV)
 
     async def _set_ext_advertise_enable(self, *, enabled: bool = True) -> int:
@@ -443,7 +460,7 @@ class BluetoothHCIAdapter(BleAdvAdapter):
         cmd = struct.pack(
             "<BHHBHBBBB6BBBBBBBB",
             self.ADV_INST,
-            0x0013,  # Properties (Use legacy advertising PDUs / ADV_IND)
+            0x10 if self._use_nonconn_adv_type else 0x13,  # Advertising properties
             min_interval,  # Min advertising interval
             0x00,
             max_interval,  # Max advertising interval
@@ -471,10 +488,17 @@ class BluetoothHCIAdapter(BleAdvAdapter):
         await self._set_ext_advertise_enable(enabled=False)
         await self._set_ext_advertising_parameter(min_adv, min_adv)
         await self._set_ext_advertising_data(data)
-        await self._set_ext_advertise_enable()
+        ret = await self._set_ext_advertise_enable()
+        if ret != self.HCI_SUCCESS:
+            # Command Not successful: try the other adv_type (ADV_IND vs ADV_NONCONN_IND)
+            self._add_diag(f"Failed to advertise - nonconn = {self._use_nonconn_adv_type} - trying the other type")
+            self._use_nonconn_adv_type = not self._use_nonconn_adv_type
+            await self._set_ext_advertising_parameter(min_adv, min_adv)
+            await self._set_ext_advertise_enable()
+
         await asyncio.sleep(duration)
         await self._set_ext_advertise_enable(enabled=False)
-        # set a fake adv, just in case it would be re enabled
+        # Set a fake advertisement, just in case it would be re-enabled.
         await self._set_ext_advertising_data(self.FAKE_ADV)
 
     async def _mgmt_advertise(self, duration: float, data: bytes) -> None:

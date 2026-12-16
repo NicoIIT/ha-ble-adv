@@ -1,5 +1,5 @@
 """Fixtures for async_socket module."""
-# ruff: noqa: D103
+# ruff: noqa: SLF001, S101, D103
 
 import asyncio
 from collections.abc import AsyncGenerator
@@ -17,6 +17,7 @@ class _AsyncSocketMock(AsyncSocketBase):
         super().__init__()
         self._recv_queue: asyncio.Queue = asyncio.Queue()
         self.hci_adv_not_allowed: bool = False
+        self.hci_adv_not_allowed_auto_reset: bool = False
         self.hci_ext_adv: bool = False
         self._calls = []
 
@@ -41,7 +42,12 @@ class _AsyncSocketMock(AsyncSocketBase):
             if data[0] == 0x01 and data[2] == 0x20:
                 if data[5:14] == b"force_rto":
                     return
-                ret_code = 0x0C if self.hci_adv_not_allowed and data[1] in [0x06, 0x08, 0x0A] else 0x00
+                if self.hci_adv_not_allowed and data[1] in [0x39, 0x0A]:
+                    if self.hci_adv_not_allowed_auto_reset and data[4] == 0x01:
+                        self.hci_adv_not_allowed = False
+                    ret_code = 0x0C
+                else:
+                    ret_code = 0x00
                 self._calls.append(("op_call", data[1], data[4:]))
                 if data[1] == 0x03 and self.hci_ext_adv:
                     features = (1 << 12).to_bytes(8, "little")
@@ -85,6 +91,69 @@ async def mock_socket() -> AsyncGenerator[_AsyncSocketMock]:
     await sock.wait_for_closure()
 
 
+HCI_NAME = "hci/48:45:20:37:67:BF"
+
+INIT_CALLS = [
+    ("bind", ((0,),)),
+    ("setsockopt", (0, 2, b"\x10\x00\x00\x00\x00@\x00\x00\x00\x00\x00@\x00\x00\x00\x00")),
+    ("op_call", 0x03, b""),  # LE Features
+    ("op_call", 0x08, b"\x1f\x1d\xff\xff\xff" + bytes([0] * 27)),  # RESET ADV DATA
+    ("op_call", 0x0A, b"\x01"),  # Test ADV Enabled
+    ("op_call", 0x0A, b"\x00"),  # Test ADV Disabled
+    ("op_call", 0x0C, b"\x00\x00"),  # Disable Scan
+    ("op_call", 0x0B, b"\x00\x10\x00\x10\x00\x00\x00"),  # Scan Parameters
+    ("op_call", 0x0C, b"\x01\x00"),  # Enable Scan
+]
+
+
+@pytest.fixture
+async def hci_adapter(mock_socket: _AsyncSocketMock) -> AsyncGenerator[BluetoothHCIAdapter]:
+    hci_adapter = BluetoothHCIAdapter("hci0", 0, "mac", mock.AsyncMock(), mock.AsyncMock(), mock.AsyncMock())
+    hci_adapter._async_socket = mock_socket
+    BluetoothHCIAdapter.CMD_RTO = 0.1
+    await hci_adapter.async_init()
+    assert mock_socket.get_calls() == INIT_CALLS
+    yield hci_adapter
+    await hci_adapter.async_final()
+
+
+INIT_CALLS_EXT_ADV = [
+    ("bind", ((0,),)),
+    ("setsockopt", (0, 2, b"\x10\x00\x00\x00\x00@\x00\x00\x00\x00\x00@\x00\x00\x00\x00")),
+    ("op_call", 0x03, b""),  # LE Features
+    ("op_call", 0x42, b"\x00\x00\x00\x00\x00\x00"),  # Disable EXT Scan
+    ("op_call", 0x41, b"\x00\x00\x01\x00\x10\x00\x10\x00"),  # EXT Scan Parameters
+    ("op_call", 0x42, b"\x01\x00\x00\x00\x00\x00"),  # Enable EXT Scan
+]
+
+
+@pytest.fixture
+async def hci_ext_adapter(mock_socket: _AsyncSocketMock) -> AsyncGenerator[BluetoothHCIAdapter]:
+    hci_adapter = BluetoothHCIAdapter("hci0", 0, "mac", mock.AsyncMock(), mock.AsyncMock(), mock.AsyncMock())
+    hci_adapter._async_socket = mock_socket
+    mock_socket.hci_ext_adv = True
+    BluetoothHCIAdapter.CMD_RTO = 0.1
+    await hci_adapter.async_init()
+    assert mock_socket.get_calls() == INIT_CALLS_EXT_ADV
+    yield hci_adapter
+    await hci_adapter.async_final()
+
+
+@pytest.fixture
+async def hci_mgmt_adapter(mock_socket: _AsyncSocketMock) -> AsyncGenerator[BluetoothHCIAdapter]:
+    hci_adapter = BluetoothHCIAdapter("hci0", 0, "mac", mock.AsyncMock(), mock.AsyncMock(), mock.AsyncMock())
+    hci_adapter._async_socket = mock_socket
+    mock_socket.hci_adv_not_allowed = True
+    BluetoothHCIAdapter.CMD_RTO = 0.1
+    await hci_adapter.async_init()
+    assert mock_socket.get_calls() == INIT_CALLS
+    yield hci_adapter
+    await hci_adapter.async_final()
+
+
+MGMT_OPEN_CALLS = [("mgmt", 3, b"\x03\x00\xff\xff\x00\x00"), ("mgmt", 4, b"\x04\x00\x00\x00\x00\x00")]
+
+
 @pytest.fixture
 async def bt_manager() -> AsyncGenerator[BleAdvBtHciManager]:
     mocks: list[_AsyncSocketMock] = []
@@ -101,6 +170,8 @@ async def bt_manager() -> AsyncGenerator[BleAdvBtHciManager]:
         BleAdvBtHciManager.MGMT_CMD_RTO = 0.1
         BleAdvBtHciManager.RECONNECT_RTO = 0.1
         await btmgt.async_init()
+        assert btmgt._mgmt_sock.get_calls() == MGMT_OPEN_CALLS  # type: ignore[none]
+        assert btmgt.adapters[HCI_NAME]._async_socket.get_calls() == INIT_CALLS  # type: ignore[none]
         yield btmgt
         await btmgt.async_final()
         for amock in mocks:
