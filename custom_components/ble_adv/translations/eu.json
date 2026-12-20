@@ -1,0 +1,497 @@
+{
+  "title": "Bluetooth Low Energy igorpenen bidez kontrolatutako gailuak",
+  "config": {
+    "step": {
+      "user": {
+        "description": "Hasi aurretik, ziurtatu kontrolatu nahi duzun gailuaren gela berean zaudela!",
+        "menu_options": {
+          "wait_config": "Bikoiztu parekatutako telefono-aplikazioaren konfigurazioa (gomendatua)",
+          "pair": "Parekatzea",
+          "tools": "Tresnak eta laguntzaileak"
+        }
+      },
+      "no_adapters": {
+        "description": "Ez da aurkitu BLE igorpenak onartzen dituen Bluetooth egokigailurik.\nIrakurri [Arazoak konpontzeko gida - 1.2 urratsa]({url}).",
+        "menu_options": {
+          "abort_no_adapters": "Utzi",
+          "open_issue": "Ireki arazo-txostena"
+        }
+      },
+      "tools": {
+        "title": "Tresnak eta laguntzaileak",
+        "description": "Tresnen atala",
+        "menu_options": {
+          "diag": "Diagnostiko-iraulketa",
+          "manual": "Eskuzko sarrera (aditua)",
+          "inject": "Injektatu datu gordinak",
+          "listen_raw": "Entzun BLE ADV igorpenak",
+          "decode_raw": "Deskodetu BLE ADV datu gordinak"
+        }
+      },
+      "diag": {
+        "title": "Diagnostiko-iraulketa"
+      },
+      "listen_raw": {
+        "title": "Entzun BLE ADV igorpenak"
+      },
+      "listen_raw_res": {
+        "title": "Entzun BLE ADV igorpenak",
+        "description": "Jasotako BLE igorpenak:\n{advs}",
+        "menu_options": {
+          "listen_raw": "Saiatu berriro",
+          "tools": "Itzuli tresnetara"
+        }
+      },
+      "inject": {
+        "title": "Eskuzko injekzioa",
+        "description": "Erabiltzaile esperientziadunentzat, injektatu datu gordinak",
+        "data": {
+          "adapter_id": "BLE ADV egokigailua",
+          "raw": "Datu gordinak",
+          "interval": "Tartea",
+          "repeat": "Errepikapenak"
+        }
+      },
+      "inject_res": {
+        "title": "Injekzioaren emaitza",
+        "description": "Injekzioa eginda.",
+        "menu_options": {
+          "inject": "Injektatu datu gordin berriak",
+          "tools": "Itzuli tresnetara"
+        }
+      },
+      "decode_raw": {
+        "title": "BLE ADV datu gordinak deskodetzen",
+        "data": {
+          "raw": "Datu gordinak"
+        }
+      },
+      "decode_raw_res": {
+        "title": "BLE ADV datu gordinen deskodetzearen emaitza",
+        "description": "{conf}",
+        "menu_options": {
+          "decode_raw": "Deskodetu datu gordin berriak",
+          "tools": "Itzuli tresnetara"
+        }
+      },
+      "manual": {
+        "title": "Eskuzko sarrera",
+        "description": "Erabiltzaile esperientziadunentzat, adibidez ESPHome-tik migratzen badute",
+        "data": {
+          "name": "Gailuaren izena",
+          "codec_id": "Kodeka",
+          "adapter_id": "BLE ADV egokigailua",
+          "forced_id": "Behartutako IDa",
+          "index": "Indizea"
+        }
+      },
+      "wait_config": {
+        "title": "Parekatutako telefono-aplikazioaren konfigurazioa entzuten."
+      },
+      "no_config": {
+        "description": "Ez da konfiguraziorik jaso 10s barruan",
+        "menu_options": {
+          "wait_config": "Saiatu berriro",
+          "abort_config": "Utzi",
+          "open_issue": "Ireki arazo-txostena"
+        }
+      },
+      "test_light": {
+        "title": "Konfigurazio-proba"
+      },
+      "test_fan": {
+        "title": "Konfigurazio-proba"
+      },
+      "pair": {
+        "title": "Parekatzea",
+        "description": "Hautatu dagokion Bluetooth egokigailua eta telefono-aplikazioa beheko zerrendetan, moztu gailuaren elikadura, berrezarri eta sakatu **Bidali** botoia 5s igaro baino lehen (horrek parekatze-komandoak bidaliko ditu)",
+        "data": {
+          "adapter_id": "BLE ADV egokigailua",
+          "phone_app": "Telefono-aplikazioa"
+        }
+      },
+      "wait_pair": {
+        "title": "Parekatzea"
+      },
+      "confirm_pair": {
+        "description": "Parekatzeak ondo funtzionatu du? Normalean, hala bada, argiak keinu egin du, baina argi motaren araberakoa da...",
+        "menu_options": {
+          "pair": "Parekatzeak HUTS EGIN DU, saiatu berriro",
+          "confirm_no_abort": "Parekatzeak HUTS EGIN DU, utzi",
+          "blink": "Parekatzea ONDO, probatu konfigurazioak"
+        }
+      },
+      "choose_adapter": {
+        "title": "Egokigailuaren hautaketa",
+        "description": "Bluetooth egokigailu batek baino gehiagok jaso du konfigurazioa, hautatu zure gailutik hurbilen dagoena",
+        "data": {
+          "adapter_id": "BLE ADV egokigailua"
+        }
+      },
+      "confirm_light": {
+        "title": "Baliozkotzea",
+        "description": "{nb}/{tot} konfigurazioa probatzen:\n\n    Kodeka: {codec}\n    IDa: {id}\n    Indizea: {index}\n\nArgiak keinu egin du?",
+        "menu_options": {
+          "confirm_yes": "Bai!",
+          "confirm_no_another": "Ez, probatu hurrengoa.",
+          "confirm_no_abort": "Ez, utzi.",
+          "open_issue": "Ez, ireki arazo-txostena",
+          "confirm_retry_last": "Saiatu berriro berarekin.",
+          "confirm_retry_all": "Saiatu berriro lehenengotik.",
+          "confirm_test_fan": "Argirik gabeko gailua, probatu haizagailuarekin."
+        }
+      },
+      "confirm_fan": {
+        "title": "Baliozkotzea",
+        "description": "{nb}/{tot} konfigurazioa probatzen:\n\n    Kodeka: {codec}\n    IDa: {id}\n    Indizea: {index}\n\nHaizagailua abiarazi / gelditu da?",
+        "menu_options": {
+          "confirm_yes": "Bai!",
+          "confirm_no_another": "Ez, probatu hurrengoa.",
+          "confirm_no_abort": "Ez, utzi.",
+          "open_issue": "Ez, ireki arazo-txostena",
+          "confirm_retry_last": "Saiatu berriro berarekin.",
+          "confirm_retry_all": "Saiatu berriro lehenengotik."
+        }
+      },
+      "open_issue": {
+        "title": "Ireki arazo-txostena",
+        "description": "1. Deskargatu diagnostiko-iraulketa beheko botoian klik eginez\n2. Ireki Config Flow [arazo-txosten]({url}) bat eta erantsi iraulketa.",
+        "menu_options": {
+          "diag": "Deskargatu diagnostiko-iraulketa"
+        }
+      },
+      "configure": {
+        "title": "Konfigurazioa",
+        "description": "Entitateak, urruneko aginte fisikoa eta parametro teknikoak konfiguratzen.\nParametro horiek geroago alda daitezke 'Berriro konfiguratu' bidea erabiliz.",
+        "menu_options": {
+          "config_entities": "Konfiguratu argiak / haizagailuak",
+          "config_remotes": "Konfiguratu beste kontrolagailu bat (urruneko aginte fisikoa, ..)",
+          "config_technical": "Parametro teknikoak",
+          "finalize": "Amaitu"
+        }
+      },
+      "config_entities": {
+        "title": "Kontrolatutako entitateak",
+        "description": "Hautatu sortu beharreko entitateak eta haien ezaugarriak",
+        "sections": {
+          "light_0": {
+            "name": "Argi nagusia",
+            "data": {
+              "type": "Mota",
+              "min_brightness": "Gutxieneko distira",
+              "refresh_on_start": "Behartu kolorea / distira freskatzea PIZTEAN",
+              "reversed": "Alderantzikatu hotza / epela",
+              "forced_cmds": "Beti bidaltzen diren komandoak, ezer aldatu ez bada ere",
+              "effects": "Argi-moduak"
+            }
+          },
+          "light_1": {
+            "name": "Bigarren argia",
+            "data": {
+              "type": "Mota",
+              "min_brightness": "Gutxieneko distira",
+              "refresh_on_start": "Behartu kolorea / distira freskatzea PIZTEAN",
+              "reversed": "Alderantzikatu hotza / epela",
+              "forced_cmds": "Beti bidaltzen diren komandoak, ezer aldatu ez bada ere",
+              "effects": "Argi-moduak"
+            }
+          },
+          "light_2": {
+            "name": "Hirugarren argia",
+            "data": {
+              "type": "Mota",
+              "min_brightness": "Gutxieneko distira",
+              "refresh_on_start": "Behartu kolorea / distira freskatzea PIZTEAN",
+              "reversed": "Alderantzikatu hotza / epela",
+              "forced_cmds": "Beti bidaltzen diren komandoak, ezer aldatu ez bada ere",
+              "effects": "Argi-moduak"
+            }
+          },
+          "fan_0": {
+            "name": "Haizagailu nagusia",
+            "data": {
+              "type": "Mota",
+              "direction": "Noranzkoa onartzen du",
+              "oscillating": "Oszilazioa onartzen du",
+              "refresh_dir_on_start": "Behartu noranzkoa freskatzea PIZTEAN",
+              "refresh_osc_on_start": "Behartu oszilazioa freskatzea PIZTEAN",
+              "forced_cmds": "Beti bidaltzen diren komandoak, ezer aldatu ez bada ere",
+              "presets": "Haizagailu-moduak"
+            }
+          },
+          "fan_1": {
+            "name": "Bigarren haizagailua",
+            "data": {
+              "type": "Mota",
+              "direction": "Noranzkoa onartzen du",
+              "oscillating": "Oszilazioa onartzen du",
+              "refresh_dir_on_start": "Behartu noranzkoa freskatzea PIZTEAN",
+              "refresh_osc_on_start": "Behartu oszilazioa freskatzea PIZTEAN",
+              "forced_cmds": "Beti bidaltzen diren komandoak, ezer aldatu ez bada ere",
+              "presets": "Haizagailu-moduak"
+            }
+          },
+          "fan_2": {
+            "name": "Hirugarren haizagailua",
+            "data": {
+              "type": "Mota",
+              "direction": "Noranzkoa onartzen du",
+              "oscillating": "Oszilazioa onartzen du",
+              "refresh_dir_on_start": "Behartu noranzkoa freskatzea PIZTEAN",
+              "refresh_osc_on_start": "Behartu oszilazioa freskatzea PIZTEAN",
+              "forced_cmds": "Beti bidaltzen diren komandoak, ezer aldatu ez bada ere",
+              "presets": "Haizagailu-moduak"
+            }
+          }
+        }
+      },
+      "config_remotes": {
+        "title": "Hautatu lotutako kontrolagailua",
+        "description": "Hautatu lotutako kontrolagailua",
+        "data": {
+          "remote": "Lotutako kontrolagailua"
+        }
+      },
+      "config_remote": {
+        "title": "Konfiguratu lotutako kontrolagailua",
+        "description": "Lotutako kontrolagailua:\n\n    Izena: {name}\n\n    Kodeka: {codec}\n    IDa: {id}\n    Indizea: {index}",
+        "menu_options": {
+          "config_remote_delete": "Ezabatu lotutako kontrolagailua",
+          "config_remote_update": "Aldatu lotutako kontrolagailuaren aukerak",
+          "configure": "Atzera"
+        }
+      },
+      "wait_config_remote": {
+        "title": "Konfiguratu lotutako kontrolagailu berria"
+      },
+      "config_remote_update": {
+        "title": "Konfiguratu lotutako kontrolagailuaren aukerak",
+        "description": "Lotutako kontrolagailua:\n\n    Kodeka: {codec}\n    IDa: {id}\n    Indizea: {index}",
+        "data": {
+          "name": "Izena",
+          "paired": "Gailua kontrolatzen du",
+          "tr_set": "Itzultzaile-multzoa"
+        }
+      },
+      "config_technical": {
+        "title": "Konfiguratu aukera teknikoak",
+        "description": "Komando bakoitza adierazitako egokigailu(et)ara igortzen da 'Errepikapenak' aldiz, adierazitako 'Tartea' (ms) erabiliz, eta bi komando desberdinen artean 'Gutxieneko iraupena' atzerapena errespetatuz.\n\nAldatu soilik zertan ari zaren badakizu!\n\nEgokigailu bat baino gehiago erabiltzea GUZTIZ EZ DA GOMENDATZEN, ez da laguntzarik emango.",
+        "data": {
+          "tr_set": "Itzultzaile-multzoa",
+          "adapter_ids": "BLE ADV egokigailua(k)",
+          "interval": "Tartea",
+          "repeats": "Errepikapenak",
+          "duration": "Gutxieneko iraupena"
+        }
+      },
+      "finalize": {
+        "title": "Eman izena gailuari",
+        "description": "Hau da azken urratsa!",
+        "data": {
+          "name": "Gailuaren izena"
+        }
+      }
+    },
+    "progress": {
+      "listen_raw": "BLE igorpenak entzuten\n{advs}",
+      "wait_pair": "Parekatzea abian...",
+      "wait_config": "Sakatu edozein botoi (ahal bada, Parekatu) gailua kontrolatzen duen telefono-aplikazioan {max_seconds}s igaro baino lehen.",
+      "agg_config": "Konfigurazio-datuak biltzen.",
+      "test_light": "Argiari keinu eginarazten {nb}/{tot} konfigurazioarekin:\n\n    Kodeka: {codec}\n    IDa: {id}\n    Indizea: {index}",
+      "test_fan": "Haizagailua abiarazten / gelditzen {nb}/{tot} konfigurazioarekin:\n\n    Kodeka: {codec}\n    IDa: {id}\n    Indizea: {index}",
+      "wait_config_remote": "Sakatu edozein botoi (ahal bada, Parekatu) kontrolagailuan {max_seconds}s igaro baino lehen."
+    },
+    "abort": {
+      "no_adapters": "Ez da aurkitu BLE igorpenak onartzen dituen Bluetooth egokigailurik; bertan behera uzten da.",
+      "no_config": "Ez da konfiguraziorik aurkitu edo behar bezala probatu.",
+      "not_implemented": "Ez dago inplementatuta (oraindik)",
+      "reconfigure_successful": "Berriro konfiguratu da!",
+      "already_configured": "Dagoeneko badago konfiguratuta (kodek / id / indize) berdina duen gailu bat.\nInformazio gehiago Arazoak konpontzeko gidan - 3.3 urratsa"
+    },
+    "error": {
+      "missing_entity": "Gutxienez haizagailu edo argi bat konfiguratu behar da.",
+      "missing_adapter": "Gutxienez egokigailu bat hautatu behar da."
+    }
+  },
+  "selector": {
+    "light": {
+      "options": {
+        "cww": "Zuri hotza / epela",
+        "onoff": "Piztu / Itzali soilik",
+        "rgb": "RGB",
+        "none": "Bat ere ez"
+      }
+    },
+    "fan": {
+      "options": {
+        "3speed": "3 mailako haizagailua",
+        "4speed": "4 mailako haizagailua",
+        "6speed": "6 mailako haizagailua",
+        "8speed": "8 mailako haizagailua",
+        "100speed": "100 mailako haizagailua",
+        "none": "Bat ere ez"
+      }
+    },
+    "remote": {
+      "options": {
+        "new": "Lotutako kontrolagailu berria"
+      }
+    },
+    "forced_cmds": {
+      "options": {
+        "turn_on": "PIZTU",
+        "turn_off": "ITZALI"
+      }
+    },
+    "effects": {
+      "options": {
+        "nm": "Gau-modua",
+        "rgb": "RGB zikloa",
+        "rgbk": "RGBK zikloa"
+      }
+    },
+    "presets": {
+      "options": {
+        "breeze": "Haize naturala",
+        "sleep": "Lo-modua"
+      }
+    },
+    "tr_set": {
+      "options": {
+        "default": "Lehenetsia",
+        "rev_on_off": "Alderantzikatu PIZTU/ITZALI",
+        "fl": "Keinuka",
+        "no_nm": "Gau-modurik gabe",
+        "nm_as_effect": "Gau-modua efektu gisa",
+        "nm_as_second_light": "Gau-modua bigarren argi gisa",
+        "br_after_ct": "Bidali berriro distira kolore-tenperaturaren ondoren"
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "event": {
+        "name": "Komando kodetua"
+      }
+    },
+    "switch": {
+      "silent": {
+        "name": "Komandorik gabeko modua"
+      }
+    },
+    "fan": {
+      "fan_0": {
+        "name": "Haizagailu nagusia",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "breeze": "Haize naturala",
+              "sleep": "Lo-modua"
+            }
+          }
+        }
+      },
+      "fan_1": {
+        "name": "Bigarren haizagailua",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "breeze": "Haize naturala",
+              "sleep": "Lo-modua"
+            }
+          }
+        }
+      },
+      "fan_2": {
+        "name": "Hirugarren haizagailua",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "breeze": "Haize naturala",
+              "sleep": "Lo-modua"
+            }
+          }
+        }
+      }
+    },
+    "light": {
+      "light_0": {
+        "name": "Argi nagusia",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "nm": "Gau-modua",
+              "rgb": "RGB zikloa",
+              "rgbk": "RGBK zikloa"
+            }
+          }
+        }
+      },
+      "light_1": {
+        "name": "Bigarren argia",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "nm": "Gau-modua",
+              "rgb": "RGB zikloa",
+              "rgbk": "RGBK zikloa"
+            }
+          }
+        }
+      },
+      "light_2": {
+        "name": "Hirugarren argia",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "nm": "Gau-modua",
+              "rgb": "RGB zikloa",
+              "rgbk": "RGBK zikloa"
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "inject_raw": {
+      "name": "Injektatu BLE ADV datu gordinak",
+      "description": "BLE ADV datu gordinak formatu hamaseitar bitarrean injektatzen ditu.",
+      "fields": {
+        "adapter_id": {
+          "name": "Egokigailuaren IDa",
+          "description": "Erabiliko den egokigailuaren izena."
+        },
+        "raw": {
+          "name": "BLE ADV datu gordinak",
+          "description": "Bidali beharreko BLE igorpen gordina."
+        },
+        "interval": {
+          "name": "Tartea",
+          "description": "Bi igorpenen arteko tartea, ms-tan."
+        },
+        "repeat": {
+          "name": "Errepikapenak",
+          "description": "Igorpena 'Errepikapenak' aldiz bidaliko da."
+        },
+        "device_queue": {
+          "name": "Gailu-ilararen izena",
+          "description": "Helburuko gailuaren ilararen izena, ez dagokio inongo IDri: gailu desberdinen igorpenak bereizteko eta ilara behar bezala kudeatzeko erabiltzen da."
+        },
+        "duration": {
+          "name": "Gutxieneko iraupena",
+          "description": "Egokigailu/gailu berarekin beste igorpen bat bidali aurretik igaro behar den gutxieneko iraupena, ms-tan."
+        }
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "any_entity_state": "Entitate baten egoera aldatu da",
+      "enc_cmd": "Komandoa jaso da"
+    },
+    "action_type": {
+      "enc_cmd": "Bidali komandoa"
+    }
+  }
+}
